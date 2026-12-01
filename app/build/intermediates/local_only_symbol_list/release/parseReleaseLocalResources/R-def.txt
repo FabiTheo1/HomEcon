@@ -1,0 +1,9 @@
+R_DEF: Internal format may change without notice
+local
+string app_name
+string nav_calendar
+string nav_finance
+string nav_home
+string nav_menu_open
+string nav_sis
+style Theme.HomEcon
