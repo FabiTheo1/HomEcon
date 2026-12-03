@@ -43,7 +43,12 @@ class HomEconApplication : Application() {
     }
 
     val financeRepository: FinanceRepository by lazy {
-        FinanceRepository(financeLocalDataSource, noOpCloudDataSource)
+        FinanceRepository(
+            localDataSource = financeLocalDataSource,
+            remoteDataSource = noOpCloudDataSource,
+            savingsGoalDao = database.savingsGoalDao(),
+            accountTransferDao = database.accountTransferDao(),
+        )
     }
 
     val stockSimulatorRepository: StockSimulatorRepository by lazy {

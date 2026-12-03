@@ -26,6 +26,16 @@ data class TransactionEntity(
     @ColumnInfo(name = "is_deleted") val isDeleted: Boolean,
 )
 
+@Entity(tableName = "account_transfers")
+data class AccountTransferEntity(
+    @PrimaryKey val id: String,
+    @ColumnInfo(name = "source_label") val sourceLabel: String,
+    @ColumnInfo(name = "target_label") val targetLabel: String,
+    val amount: Double,
+    @ColumnInfo(name = "date_epoch_millis") val dateEpochMillis: Long,
+    @ColumnInfo(name = "is_external_income") val isExternalIncome: Boolean,
+    @ColumnInfo(name = "sync_status") val syncStatus: SyncStatus,
+)
 @Entity(tableName = "savings_goals")
 data class SavingsGoalEntity(
     @PrimaryKey val id: String,
@@ -72,6 +82,14 @@ data class HouseholdTaskEntity(
     @ColumnInfo(name = "updated_at_epoch_millis") val updatedAtEpochMillis: Long,
     @ColumnInfo(name = "sync_status") val syncStatus: SyncStatus,
     @ColumnInfo(name = "is_deleted") val isDeleted: Boolean,
+)
+
+fun AccountTransferEntity.toDomain() = AccountTransfers(
+    id, sourceLabel, targetLabel, amount, dateEpochMillis, isExternalIncome, syncStatus,
+)
+
+fun AccountTransferEntity.toEntity() = AccountTransferEntity(
+    id, sourceLabel, targetLabel, amount, dateEpochMillis, isExternalIncome, syncStatus,
 )
 
 fun TransactionEntity.toDomain() = Transaction(

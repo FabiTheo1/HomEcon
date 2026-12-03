@@ -17,6 +17,7 @@ import androidx.sqlite.db.SupportSQLiteStatement;
 import com.homecon.app.model.SyncStatus;
 import java.lang.Class;
 import java.lang.Exception;
+import java.lang.Integer;
 import java.lang.Long;
 import java.lang.Object;
 import java.lang.Override;
@@ -36,9 +37,11 @@ import kotlinx.coroutines.flow.Flow;
 public final class SavingsGoalDao_Impl implements SavingsGoalDao {
   private final RoomDatabase __db;
 
-  private final SharedSQLiteStatement __preparedStmtOfSoftDelete;
+  private final SharedSQLiteStatement __preparedStmtOfUpdateCurrentAmount;
 
   private final HomEconTypeConverters __homEconTypeConverters = new HomEconTypeConverters();
+
+  private final SharedSQLiteStatement __preparedStmtOfSoftDelete;
 
   private final SharedSQLiteStatement __preparedStmtOfUpdateSyncStatus;
 
@@ -46,6 +49,14 @@ public final class SavingsGoalDao_Impl implements SavingsGoalDao {
 
   public SavingsGoalDao_Impl(@NonNull final RoomDatabase __db) {
     this.__db = __db;
+    this.__preparedStmtOfUpdateCurrentAmount = new SharedSQLiteStatement(__db) {
+      @Override
+      @NonNull
+      public String createQuery() {
+        final String _query = "UPDATE savings_goals SET current_amount = ?, updated_at_epoch_millis = ?, sync_status = ? WHERE id = ?";
+        return _query;
+      }
+    };
     this.__preparedStmtOfSoftDelete = new SharedSQLiteStatement(__db) {
       @Override
       @NonNull
@@ -114,6 +125,39 @@ public final class SavingsGoalDao_Impl implements SavingsGoalDao {
         statement.bindString(9, entity.getId());
       }
     });
+  }
+
+  @Override
+  public Object updateCurrentAmount(final String id, final double newAmount, final long updatedAt,
+      final SyncStatus syncStatus, final Continuation<? super Unit> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+        final SupportSQLiteStatement _stmt = __preparedStmtOfUpdateCurrentAmount.acquire();
+        int _argIndex = 1;
+        _stmt.bindDouble(_argIndex, newAmount);
+        _argIndex = 2;
+        _stmt.bindLong(_argIndex, updatedAt);
+        _argIndex = 3;
+        final String _tmp = __homEconTypeConverters.fromSyncStatus(syncStatus);
+        _stmt.bindString(_argIndex, _tmp);
+        _argIndex = 4;
+        _stmt.bindString(_argIndex, id);
+        try {
+          __db.beginTransaction();
+          try {
+            _stmt.executeUpdateDelete();
+            __db.setTransactionSuccessful();
+            return Unit.INSTANCE;
+          } finally {
+            __db.endTransaction();
+          }
+        } finally {
+          __preparedStmtOfUpdateCurrentAmount.release(_stmt);
+        }
+      }
+    }, $completion);
   }
 
   @Override
@@ -254,6 +298,34 @@ public final class SavingsGoalDao_Impl implements SavingsGoalDao {
         _statement.release();
       }
     });
+  }
+
+  @Override
+  public Object getActiveCount(final Continuation<? super Integer> $completion) {
+    final String _sql = "SELECT COUNT(*) FROM savings_goals WHERE is_deleted = 0";
+    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 0);
+    final CancellationSignal _cancellationSignal = DBUtil.createCancellationSignal();
+    return CoroutinesRoom.execute(__db, false, _cancellationSignal, new Callable<Integer>() {
+      @Override
+      @NonNull
+      public Integer call() throws Exception {
+        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
+        try {
+          final Integer _result;
+          if (_cursor.moveToFirst()) {
+            final int _tmp;
+            _tmp = _cursor.getInt(0);
+            _result = _tmp;
+          } else {
+            _result = 0;
+          }
+          return _result;
+        } finally {
+          _cursor.close();
+          _statement.release();
+        }
+      }
+    }, $completion);
   }
 
   @Override

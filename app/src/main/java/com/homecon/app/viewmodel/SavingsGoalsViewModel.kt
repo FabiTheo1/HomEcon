@@ -1,6 +1,7 @@
 package com.homecon.app.viewmodel
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.homecon.app.data.FinanceRepository
 import com.homecon.app.ui.SavingsGoalsUiState
@@ -98,5 +99,18 @@ class SavingsGoalsViewModel(
 
     private fun setError(message: String) {
         _uiState.update { it.copy(errorMessage = message) }
+    }
+
+    companion object {
+        fun provideFactory(repository: FinanceRepository): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                    if (modelClass.isAssignableFrom(SavingsGoalsViewModel::class.java)) {
+                        return SavingsGoalsViewModel(repository) as T
+                    }
+                    throw IllegalArgumentException("ViewModel desconocido: ${modelClass.name}")
+                }
+            }
     }
 }

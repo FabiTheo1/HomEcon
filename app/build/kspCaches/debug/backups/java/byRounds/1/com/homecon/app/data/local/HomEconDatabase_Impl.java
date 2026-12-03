@@ -30,6 +30,8 @@ public final class HomEconDatabase_Impl extends HomEconDatabase {
 
   private volatile SavingsGoalDao _savingsGoalDao;
 
+  private volatile AccountTransferDao _accountTransferDao;
+
   private volatile StockQuoteDao _stockQuoteDao;
 
   private volatile PortfolioPositionDao _portfolioPositionDao;
@@ -39,22 +41,24 @@ public final class HomEconDatabase_Impl extends HomEconDatabase {
   @Override
   @NonNull
   protected SupportSQLiteOpenHelper createOpenHelper(@NonNull final DatabaseConfiguration config) {
-    final SupportSQLiteOpenHelper.Callback _openCallback = new RoomOpenHelper(config, new RoomOpenHelper.Delegate(1) {
+    final SupportSQLiteOpenHelper.Callback _openCallback = new RoomOpenHelper(config, new RoomOpenHelper.Delegate(2) {
       @Override
       public void createAllTables(@NonNull final SupportSQLiteDatabase db) {
         db.execSQL("CREATE TABLE IF NOT EXISTS `transactions` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `amount` REAL NOT NULL, `type` TEXT NOT NULL, `category` TEXT NOT NULL, `date_epoch_millis` INTEGER NOT NULL, `notes` TEXT NOT NULL, `updated_at_epoch_millis` INTEGER NOT NULL, `sync_status` TEXT NOT NULL, `is_deleted` INTEGER NOT NULL, PRIMARY KEY(`id`))");
         db.execSQL("CREATE TABLE IF NOT EXISTS `savings_goals` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `target_amount` REAL NOT NULL, `current_amount` REAL NOT NULL, `target_date_epoch_millis` INTEGER, `updated_at_epoch_millis` INTEGER NOT NULL, `sync_status` TEXT NOT NULL, `is_deleted` INTEGER NOT NULL, PRIMARY KEY(`id`))");
+        db.execSQL("CREATE TABLE IF NOT EXISTS `account_transfers` (`id` TEXT NOT NULL, `source_label` TEXT NOT NULL, `target_label` TEXT NOT NULL, `amount` REAL NOT NULL, `date_epoch_millis` INTEGER NOT NULL, `is_external_income` INTEGER NOT NULL, `sync_status` TEXT NOT NULL, PRIMARY KEY(`id`))");
         db.execSQL("CREATE TABLE IF NOT EXISTS `stock_quotes` (`symbol` TEXT NOT NULL, `company_name` TEXT NOT NULL, `current_price` REAL NOT NULL, `change_amount` REAL NOT NULL, `change_percent` REAL NOT NULL, `last_updated_epoch_millis` INTEGER NOT NULL, PRIMARY KEY(`symbol`))");
         db.execSQL("CREATE TABLE IF NOT EXISTS `portfolio_positions` (`id` TEXT NOT NULL, `symbol` TEXT NOT NULL, `company_name` TEXT NOT NULL, `shares` REAL NOT NULL, `average_buy_price` REAL NOT NULL, `updated_at_epoch_millis` INTEGER NOT NULL, `sync_status` TEXT NOT NULL, `is_deleted` INTEGER NOT NULL, PRIMARY KEY(`id`))");
         db.execSQL("CREATE TABLE IF NOT EXISTS `household_tasks` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `description` TEXT NOT NULL, `due_epoch_millis` INTEGER NOT NULL, `reminder_epoch_millis` INTEGER, `priority` TEXT NOT NULL, `is_completed` INTEGER NOT NULL, `updated_at_epoch_millis` INTEGER NOT NULL, `sync_status` TEXT NOT NULL, `is_deleted` INTEGER NOT NULL, PRIMARY KEY(`id`))");
         db.execSQL("CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)");
-        db.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '08816ef76cb329f1eac40e156cdb776e')");
+        db.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '5f31402b6a90339688f40366351bc59b')");
       }
 
       @Override
       public void dropAllTables(@NonNull final SupportSQLiteDatabase db) {
         db.execSQL("DROP TABLE IF EXISTS `transactions`");
         db.execSQL("DROP TABLE IF EXISTS `savings_goals`");
+        db.execSQL("DROP TABLE IF EXISTS `account_transfers`");
         db.execSQL("DROP TABLE IF EXISTS `stock_quotes`");
         db.execSQL("DROP TABLE IF EXISTS `portfolio_positions`");
         db.execSQL("DROP TABLE IF EXISTS `household_tasks`");
@@ -139,6 +143,23 @@ public final class HomEconDatabase_Impl extends HomEconDatabase {
                   + " Expected:\n" + _infoSavingsGoals + "\n"
                   + " Found:\n" + _existingSavingsGoals);
         }
+        final HashMap<String, TableInfo.Column> _columnsAccountTransfers = new HashMap<String, TableInfo.Column>(7);
+        _columnsAccountTransfers.put("id", new TableInfo.Column("id", "TEXT", true, 1, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsAccountTransfers.put("source_label", new TableInfo.Column("source_label", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsAccountTransfers.put("target_label", new TableInfo.Column("target_label", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsAccountTransfers.put("amount", new TableInfo.Column("amount", "REAL", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsAccountTransfers.put("date_epoch_millis", new TableInfo.Column("date_epoch_millis", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsAccountTransfers.put("is_external_income", new TableInfo.Column("is_external_income", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsAccountTransfers.put("sync_status", new TableInfo.Column("sync_status", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        final HashSet<TableInfo.ForeignKey> _foreignKeysAccountTransfers = new HashSet<TableInfo.ForeignKey>(0);
+        final HashSet<TableInfo.Index> _indicesAccountTransfers = new HashSet<TableInfo.Index>(0);
+        final TableInfo _infoAccountTransfers = new TableInfo("account_transfers", _columnsAccountTransfers, _foreignKeysAccountTransfers, _indicesAccountTransfers);
+        final TableInfo _existingAccountTransfers = TableInfo.read(db, "account_transfers");
+        if (!_infoAccountTransfers.equals(_existingAccountTransfers)) {
+          return new RoomOpenHelper.ValidationResult(false, "account_transfers(com.homecon.app.data.local.AccountTransferEntity).\n"
+                  + " Expected:\n" + _infoAccountTransfers + "\n"
+                  + " Found:\n" + _existingAccountTransfers);
+        }
         final HashMap<String, TableInfo.Column> _columnsStockQuotes = new HashMap<String, TableInfo.Column>(6);
         _columnsStockQuotes.put("symbol", new TableInfo.Column("symbol", "TEXT", true, 1, null, TableInfo.CREATED_FROM_ENTITY));
         _columnsStockQuotes.put("company_name", new TableInfo.Column("company_name", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
@@ -195,7 +216,7 @@ public final class HomEconDatabase_Impl extends HomEconDatabase {
         }
         return new RoomOpenHelper.ValidationResult(true, null);
       }
-    }, "08816ef76cb329f1eac40e156cdb776e", "b4dc50ed4e26ed87333a34408bda241d");
+    }, "5f31402b6a90339688f40366351bc59b", "3a0feb1d4ed7190b72317953a4ebc62b");
     final SupportSQLiteOpenHelper.Configuration _sqliteConfig = SupportSQLiteOpenHelper.Configuration.builder(config.context).name(config.name).callback(_openCallback).build();
     final SupportSQLiteOpenHelper _helper = config.sqliteOpenHelperFactory.create(_sqliteConfig);
     return _helper;
@@ -206,7 +227,7 @@ public final class HomEconDatabase_Impl extends HomEconDatabase {
   protected InvalidationTracker createInvalidationTracker() {
     final HashMap<String, String> _shadowTablesMap = new HashMap<String, String>(0);
     final HashMap<String, Set<String>> _viewTables = new HashMap<String, Set<String>>(0);
-    return new InvalidationTracker(this, _shadowTablesMap, _viewTables, "transactions","savings_goals","stock_quotes","portfolio_positions","household_tasks");
+    return new InvalidationTracker(this, _shadowTablesMap, _viewTables, "transactions","savings_goals","account_transfers","stock_quotes","portfolio_positions","household_tasks");
   }
 
   @Override
@@ -217,6 +238,7 @@ public final class HomEconDatabase_Impl extends HomEconDatabase {
       super.beginTransaction();
       _db.execSQL("DELETE FROM `transactions`");
       _db.execSQL("DELETE FROM `savings_goals`");
+      _db.execSQL("DELETE FROM `account_transfers`");
       _db.execSQL("DELETE FROM `stock_quotes`");
       _db.execSQL("DELETE FROM `portfolio_positions`");
       _db.execSQL("DELETE FROM `household_tasks`");
@@ -236,6 +258,7 @@ public final class HomEconDatabase_Impl extends HomEconDatabase {
     final HashMap<Class<?>, List<Class<?>>> _typeConvertersMap = new HashMap<Class<?>, List<Class<?>>>();
     _typeConvertersMap.put(TransactionDao.class, TransactionDao_Impl.getRequiredConverters());
     _typeConvertersMap.put(SavingsGoalDao.class, SavingsGoalDao_Impl.getRequiredConverters());
+    _typeConvertersMap.put(AccountTransferDao.class, AccountTransferDao_Impl.getRequiredConverters());
     _typeConvertersMap.put(StockQuoteDao.class, StockQuoteDao_Impl.getRequiredConverters());
     _typeConvertersMap.put(PortfolioPositionDao.class, PortfolioPositionDao_Impl.getRequiredConverters());
     _typeConvertersMap.put(HouseholdTaskDao.class, HouseholdTaskDao_Impl.getRequiredConverters());
@@ -281,6 +304,20 @@ public final class HomEconDatabase_Impl extends HomEconDatabase {
           _savingsGoalDao = new SavingsGoalDao_Impl(this);
         }
         return _savingsGoalDao;
+      }
+    }
+  }
+
+  @Override
+  public AccountTransferDao accountTransferDao() {
+    if (_accountTransferDao != null) {
+      return _accountTransferDao;
+    } else {
+      synchronized(this) {
+        if(_accountTransferDao == null) {
+          _accountTransferDao = new AccountTransferDao_Impl(this);
+        }
+        return _accountTransferDao;
       }
     }
   }

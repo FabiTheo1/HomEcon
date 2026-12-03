@@ -3,97 +3,128 @@ package com.homecon.app.ui.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.homecon.app.data.FinanceRepository
-import com.homecon.app.ui.CalendarScreen
-import com.homecon.app.ui.FinanceScreen
-import com.homecon.app.ui.HomeScreen
+import com.homecon.app.HomEconApplication
+import com.homecon.app.ui.CalendarRoute
+import com.homecon.app.ui.FinanceRoute
+import com.homecon.app.ui.HomeRoute
 import com.homecon.app.ui.SavingsGoalsRoute
-import com.homecon.app.ui.StockSimulatorScreen
+import com.homecon.app.ui.StockSimulatorRoute
+import com.homecon.app.viewmodel.CalendarTaskViewModel
+import com.homecon.app.viewmodel.FinanceViewModel
+import com.homecon.app.viewmodel.HomeViewModel
 import com.homecon.app.viewmodel.SavingsGoalsViewModel
+import com.homecon.app.viewmodel.StockSimulatorViewModel
 
 object HomEconRoutes {
     const val HOME = "home"
     const val FINANCE = "finance"
     const val SIS = "sis"
     const val CALENDAR = "calendar"
-    // Ruta secundaria accesible solo desde la tarjeta de Finanzas.
+    // Ruta secundaria abierta solo desde la tarjeta de metas en Finanzas.
     const val SAVINGS_GOALS = "savings_goals"
 }
 
 @Composable
 fun HomEconNavHost(
-    financeRepository: FinanceRepository,
+    isExpandedScreen: Boolean,
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
-    mainBottomBar: @Composable (currentRoute: String?) -> Unit
 ) {
+    val app = LocalContext.current.applicationContext as HomEconApplication
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
     NavHost(
         navController = navController,
         startDestination = HomEconRoutes.HOME,
-        modifier = modifier
+        modifier = modifier,
     ) {
         composable(HomEconRoutes.HOME) {
-            HomeScreen(
+            val homeViewModel: HomeViewModel = viewModel(
+                factory = HomeViewModel.provideFactory(app.dashboardRepository),
+            )
+            HomeRoute(
+                viewModel = homeViewModel,
                 onOpenFinance = {
                     navController.navigate(HomEconRoutes.FINANCE) {
                         popUpTo(HomEconRoutes.HOME) { saveState = true }
                         launchSingleTop = true
                         restoreState = true
                     }
-                }
+                },
+                onOpenSis = {
+                    navController.navigate(HomEconRoutes.SIS) {
+                        popUpTo(HomEconRoutes.HOME) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                },
+                onOpenCalendar = {
+                    navController.navigate(HomEconRoutes.CALENDAR) {
+                        popUpTo(HomEconRoutes.HOME) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                },
             )
         }
 
         composable(HomEconRoutes.FINANCE) {
-            FinanceScreen(
-                // Unico punto de entrada directo hacia la pantalla de Metas de Ahorro.
-                onSavingsGoalCardClick = {
+            val financeViewModel: FinanceViewModel = viewModel(
+                factory = FinanceViewModel.provideFactory(app.financeRepository),
+            )
+            FinanceRoute(
+                viewModel = financeViewModel,
+                // Unico punto de acceso directo a Metas de Ahorro.
+                onOpenSavingsGoals = {
                     navController.navigate(HomEconRoutes.SAVINGS_GOALS) {
                         launchSingleTop = true
                     }
-                }
+                },
             )
         }
 
         composable(HomEconRoutes.SAVINGS_GOALS) {
             val goalsViewModel: SavingsGoalsViewModel = viewModel(
-                factory = SavingsGoalsViewModelFactory(financeRepository)
+                factory = SavingsGoalsViewModel.provideFactory(app.financeRepository),
             )
             SavingsGoalsRoute(
                 viewModel = goalsViewModel,
-                bottomBar = { mainBottomBar(currentRoute) },
-                onNavigateBack = { navController.popBackStack() }
+                bottomBar = {
+                    HomEconBottomBar(
+                        navController = navController,
+                        currentRoute = currentRoute,
+                    )
+                },
+                onNavigateBack = { navController.popBackStack() },
             )
         }
 
         composable(HomEconRoutes.SIS) {
-            StockSimulatorScreen()
+            val sisViewModel: StockSimulatorViewModel = viewModel(
+                factory = StockSimulatorViewModel.provideFactory(app.stockSimulatorRepository),
+            )
+            StockSimulatorRoute(
+                viewModel = sisViewModel,
+                isExpandedScreen = isExpandedScreen,
+            )
         }
 
         composable(HomEconRoutes.CALENDAR) {
-            CalendarScreen()
+            val calendarViewModel: CalendarTaskViewModel = viewModel(
+                factory = CalendarTaskViewModel.provideFactory(app.calendarTaskRepository),
+            )
+            CalendarRoute(
+                viewModel = calendarViewModel,
+                isExpandedScreen = isExpandedScreen,
+            )
         }
-    }
-}
-
-// Factoria simple para inyectar FinanceRepository sin dependencias extra.
-class SavingsGoalsViewModelFactory(
-    private val financeRepository: FinanceRepository
-) : androidx.lifecycle.ViewModelProvider.Factory {
-    override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(SavingsGoalsViewModel::class.java)) {
-            @Suppress("UNCHECKED_CAST")
-            return SavingsGoalsViewModel(financeRepository) as T
-        }
-        throw IllegalArgumentException("ViewModel desconocido: ${modelClass.name}")
     }
 }

@@ -35,6 +35,9 @@ interface SavingsGoalDao {
     @Query("SELECT * FROM savings_goals WHERE is_deleted = 0 ORDER BY name ASC")
     fun observeActive(): Flow<List<SavingsGoalEntity>>
 
+    @Query("SELECT COUNT(*) FROM savings_goals WHERE is_deleted = 0")
+    suspend fun getActiveCount(): Int
+
     @Query("SELECT * FROM savings_goals WHERE id = :id")
     suspend fun getById(id: String): SavingsGoalEntity?
 
@@ -45,13 +48,33 @@ interface SavingsGoalDao {
     suspend fun upsert(entity: SavingsGoalEntity)
 
     @Query(
+        "UPDATE savings_goals SET current_amount = :newAmount, " +
+                "updated_at_epoch_millis = :updatedAt, sync_status = :syncStatus WHERE id = :id",
+    )
+    suspend fun updateCurrentAmount(
+        id: String,
+        newAmount: Double,
+        updatedAt: Long,
+        syncStatus: SyncStatus,
+    )
+
+    @Query(
         "UPDATE savings_goals SET is_deleted = 1, " +
-            "updated_at_epoch_millis = :updatedAt, sync_status = :syncStatus WHERE id = :id",
+                "updated_at_epoch_millis = :updatedAt, sync_status = :syncStatus WHERE id = :id",
     )
     suspend fun softDelete(id: String, updatedAt: Long, syncStatus: SyncStatus)
 
     @Query("UPDATE savings_goals SET sync_status = :syncStatus WHERE id = :id")
     suspend fun updateSyncStatus(id: String, syncStatus: SyncStatus)
+}
+
+@Dao
+interface AccountTransferDao {
+    @Query("SELECT * FROM account_transfers ORDER BY date_epoch_millis DESC")
+    fun observeAll(): Flow<List<AccountTransferEntity>>
+
+    @Upsert
+    suspend fun upsert(entity: AccountTransferEntity)
 }
 
 @Dao

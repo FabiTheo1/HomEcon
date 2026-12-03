@@ -17,6 +17,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.homecon.app.ui.theme.ForestGreenDark
+import com.homecon.app.ui.theme.OnForestGreenDark
 import com.homecon.app.viewmodel.SavingsGoalsViewModel
 import java.util.Locale
 
@@ -67,9 +69,9 @@ fun SavingsGoalsScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
+                    containerColor = ForestGreenDark,
+                    titleContentColor = OnForestGreenDark,
+                    navigationIconContentColor = OnForestGreenDark
                 )
             )
         },

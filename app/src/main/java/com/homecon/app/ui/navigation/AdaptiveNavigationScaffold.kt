@@ -32,6 +32,7 @@ import androidx.compose.material3.PermanentNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
@@ -47,6 +48,8 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.homecon.app.R
+import com.homecon.app.ui.theme.ForestGreenDark
+import com.homecon.app.ui.theme.OnForestGreenDark
 import kotlinx.coroutines.launch
 
 enum class HomEconDestination(
@@ -61,6 +64,38 @@ enum class HomEconDestination(
     CALENDAR("calendar", "Calendario", Icons.Filled.CalendarMonth, Icons.Outlined.CalendarMonth),
 }
 
+@Composable
+fun HomEconBottomBar(
+    navController: NavHostController,
+    currentRoute: String?,
+    modifier: Modifier = Modifier,
+) {
+    val navigateTo: (HomEconDestination) -> Unit = { destination ->
+        navController.navigate(destination.route) {
+            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+    NavigationBar(modifier = modifier) {
+        HomEconDestination.entries.forEach { destination ->
+            val selected = currentRoute == destination.route
+            NavigationBarItem(
+                selected = selected,
+                onClick = { navigateTo(destination) },
+                icon = {
+                    Icon(
+                        imageVector = if (selected) destination.selectedIcon else destination.unselectedIcon,
+                        contentDescription = destination.label,
+                    )
+                },
+                label = { Text(text = destination.label) },
+                modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
+            )
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdaptiveNavigationScaffold(
@@ -70,9 +105,17 @@ fun AdaptiveNavigationScaffold(
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
+    val currentRoute = currentDestination?.route
     val isTabletSw600 = LocalConfiguration.current.smallestScreenWidthDp >= 600
-    // Master-detail activates on tablets (sw600dp+) and wide landscape viewports.
+    // Activa vista maestro-detalle en tablets sw600dp y pantallas amplias.
     val isExpandedPane = isTabletSw600 || widthSizeClass != WindowWidthSizeClass.Compact
+
+    val topBarColors = TopAppBarDefaults.topAppBarColors(
+        containerColor = ForestGreenDark,
+        titleContentColor = OnForestGreenDark,
+        navigationIconContentColor = OnForestGreenDark,
+        actionIconContentColor = OnForestGreenDark,
+    )
 
     val navigateTo: (HomEconDestination) -> Unit = { destination ->
         navController.navigate(destination.route) {
@@ -88,7 +131,7 @@ fun AdaptiveNavigationScaffold(
                 drawerContent = {
                     PermanentDrawerSheet(modifier = Modifier.width(260.dp)) {
                         DrawerDestinationsContent(
-                            currentRoute = currentDestination?.route,
+                            currentRoute = currentRoute,
                             isSelected = { dest ->
                                 currentDestination?.hierarchy?.any { it.route == dest.route } == true
                             },
@@ -97,7 +140,14 @@ fun AdaptiveNavigationScaffold(
                     }
                 },
             ) {
-                Scaffold { innerPadding ->
+                Scaffold(
+                    topBar = {
+                        TopAppBar(
+                            title = { Text(text = stringResource(R.string.app_name)) },
+                            colors = topBarColors,
+                        )
+                    },
+                ) { innerPadding ->
                     Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
                         content(true)
                     }
@@ -108,16 +158,20 @@ fun AdaptiveNavigationScaffold(
         widthSizeClass == WindowWidthSizeClass.Medium || isTabletSw600 -> {
             val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
             val scope = rememberCoroutineScope()
-            val activeTitle = HomEconDestination.entries.firstOrNull { dest ->
-                currentDestination?.hierarchy?.any { it.route == dest.route } == true
-            }?.label ?: stringResource(R.string.app_name)
+            val activeTitle = if (currentRoute == "savings_goals") {
+                "Metas de Ahorro - HomEcon"
+            } else {
+                HomEconDestination.entries.firstOrNull { dest ->
+                    currentDestination?.hierarchy?.any { it.route == dest.route } == true
+                }?.label ?: stringResource(R.string.app_name)
+            }
 
             ModalNavigationDrawer(
                 drawerState = drawerState,
                 drawerContent = {
                     ModalDrawerSheet(modifier = Modifier.width(280.dp)) {
                         DrawerDestinationsContent(
-                            currentRoute = currentDestination?.route,
+                            currentRoute = currentRoute,
                             isSelected = { dest ->
                                 currentDestination?.hierarchy?.any { it.route == dest.route } == true
                             },
@@ -133,6 +187,7 @@ fun AdaptiveNavigationScaffold(
                     topBar = {
                         TopAppBar(
                             title = { Text(text = activeTitle) },
+                            colors = topBarColors,
                             navigationIcon = {
                                 IconButton(
                                     onClick = { scope.launch { drawerState.open() } },
@@ -155,29 +210,26 @@ fun AdaptiveNavigationScaffold(
         }
 
         else -> {
+            val showBottomBar = currentRoute != "savings_goals"
+            val titleText = if (currentRoute == "savings_goals") {
+                "Metas de Ahorro - HomEcon"
+            } else {
+                stringResource(R.string.app_name)
+            }
+
             Scaffold(
+                topBar = {
+                    TopAppBar(
+                        title = { Text(text = titleText) },
+                        colors = topBarColors,
+                    )
+                },
                 bottomBar = {
-                    NavigationBar {
-                        HomEconDestination.entries.forEach { destination ->
-                            val selected =
-                                currentDestination?.hierarchy?.any { it.route == destination.route } == true
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = { navigateTo(destination) },
-                                icon = {
-                                    Icon(
-                                        imageVector = if (selected) {
-                                            destination.selectedIcon
-                                        } else {
-                                            destination.unselectedIcon
-                                        },
-                                        contentDescription = destination.label,
-                                    )
-                                },
-                                label = { Text(text = destination.label) },
-                                modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
-                            )
-                        }
+                    if (showBottomBar) {
+                        HomEconBottomBar(
+                            navController = navController,
+                            currentRoute = currentRoute,
+                        )
                     }
                 },
             ) { innerPadding ->

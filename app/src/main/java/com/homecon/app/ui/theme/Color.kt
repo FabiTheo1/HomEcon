@@ -3,6 +3,8 @@ package com.homecon.app.ui.theme
 import androidx.compose.ui.graphics.Color
 
 // Light scheme tokens
+val ForestGreenDark = Color(0xFF133824)
+val OnForestGreenDark = Color(0xFFFFFFFF)
 val EmeraldPrimaryLight = Color(0xFF146C43)
 val OnEmeraldPrimaryLight = Color(0xFFFFFFFF)
 val EmeraldContainerLight = Color(0xFFA7F3D0)
