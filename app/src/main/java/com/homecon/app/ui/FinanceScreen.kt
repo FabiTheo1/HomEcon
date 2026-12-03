@@ -2,6 +2,7 @@ package com.homecon.app.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,9 +27,7 @@ import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -63,6 +62,7 @@ private val DefaultCategories = listOf("Hogar", "Alimentación", "Suministros", 
 @Composable
 fun FinanceRoute(
     viewModel: FinanceViewModel,
+    onOpenSavingsGoals: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -70,7 +70,7 @@ fun FinanceRoute(
         uiState = uiState,
         onAddTransaction = viewModel::addTransaction,
         onDeleteTransaction = viewModel::deleteTransaction,
-        onContributeGoal = viewModel::contributeToGoal,
+        onOpenSavingsGoals = onOpenSavingsGoals,
         onClearError = viewModel::clearError,
         modifier = modifier,
     )
@@ -81,10 +81,13 @@ fun FinanceScreen(
     uiState: FinanceUiState,
     onAddTransaction: (String, String, TransactionType, String) -> Unit,
     onDeleteTransaction: (String) -> Unit,
-    onContributeGoal: (String, Double) -> Unit,
+    onOpenSavingsGoals: () -> Unit,
     onClearError: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val totalSaved = uiState.savingsGoals.sumOf { it.currentAmount }
+    val goalCount = uiState.savingsGoals.size
+
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -108,47 +111,36 @@ fun FinanceScreen(
                 title = "Balance acumulado",
                 value = formatEuro(uiState.totalIncome - uiState.totalExpenses),
                 subtitle = "Ingresos ${formatEuro(uiState.totalIncome)} · " +
-                    "Gastos ${formatEuro(uiState.totalExpenses)}",
+                        "Gastos ${formatEuro(uiState.totalExpenses)}",
             )
         }
-        item { ExpenseDistributionChart(slices = uiState.expenseDistribution) }
-        item { TransactionFormSection(onSubmit = onAddTransaction) }
-
-        if (uiState.savingsGoals.isNotEmpty()) {
-            item { Text(text = "Metas de ahorro", style = MaterialTheme.typography.titleLarge) }
-            items(uiState.savingsGoals, key = { it.id }) { goal ->
-                val progress = if (goal.targetAmount > 0.0) {
-                    (goal.currentAmount / goal.targetAmount).toFloat().coerceIn(0f, 1f)
-                } else {
-                    0f
-                }
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(text = goal.name, style = MaterialTheme.typography.titleMedium)
-                        LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = "${formatEuro(goal.currentAmount)} / ${formatEuro(goal.targetAmount)}",
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                            OutlinedButton(
-                                onClick = { onContributeGoal(goal.id, 20.0) },
-                                modifier = Modifier.defaultMinSize(minHeight = 48.dp),
-                            ) {
-                                Text("+20 €")
-                            }
-                        }
-                    }
+        // Unico acceso directo hacia SavingsGoalsScreen desde Finanzas.
+        item {
+            ElevatedCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = 48.dp)
+                    .clickable(onClick = onOpenSavingsGoals),
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(text = "Metas de ahorro", style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        text = "Ahorrado: ${formatEuro(totalSaved)} · $goalCount/10 cuentas activas",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Text(
+                        text = "Toca para gestionar metas, aportes e historial",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
                 }
             }
         }
+        item { ExpenseDistributionChart(slices = uiState.expenseDistribution) }
+        item { TransactionFormSection(onSubmit = onAddTransaction) }
 
         item { Text(text = "Movimientos recientes", style = MaterialTheme.typography.titleLarge) }
         items(uiState.transactions, key = { it.id }) { tx ->
