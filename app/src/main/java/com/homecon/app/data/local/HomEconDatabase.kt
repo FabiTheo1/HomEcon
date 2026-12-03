@@ -19,16 +19,17 @@ class HomEconTypeConverters {
     @TypeConverter fun toTaskPriority(value: String): TaskPriority = TaskPriority.valueOf(value)
 }
 
-// Schema export disabled until migration baseline is frozen.
+// Version 2 incluye historial de transferencias entre cuenta principal y metas.
 @Database(
     entities = [
         TransactionEntity::class,
         SavingsGoalEntity::class,
+        AccountTransferEntity::class,
         StockQuoteEntity::class,
         PortfolioPositionEntity::class,
         HouseholdTaskEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 @TypeConverters(HomEconTypeConverters::class)
@@ -36,6 +37,7 @@ abstract class HomEconDatabase : RoomDatabase() {
 
     abstract fun transactionDao(): TransactionDao
     abstract fun savingsGoalDao(): SavingsGoalDao
+    abstract fun accountTransferDao(): AccountTransferDao
     abstract fun stockQuoteDao(): StockQuoteDao
     abstract fun portfolioPositionDao(): PortfolioPositionDao
     abstract fun householdTaskDao(): HouseholdTaskDao
@@ -52,7 +54,11 @@ abstract class HomEconDatabase : RoomDatabase() {
                     context.applicationContext,
                     HomEconDatabase::class.java,
                     DATABASE_NAME,
-                ).build().also { instance = it }
+                )
+                    // Destructive fallback util en desarrollo antes de congelar migraciones.
+                    .fallbackToDestructiveMigration()
+                    .build()
+                    .also { instance = it }
             }
         }
     }
