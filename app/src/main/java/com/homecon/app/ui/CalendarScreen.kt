@@ -47,6 +47,9 @@ import com.homecon.app.model.TaskPriority
 import com.homecon.app.viewmodel.CalendarDaySummary
 import com.homecon.app.viewmodel.CalendarTaskUiState
 import com.homecon.app.viewmodel.CalendarTaskViewModel
+import java.time.Instant
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 
 private val WeekdayHeaders = listOf("L", "M", "X", "J", "V", "S", "D")
 
@@ -78,7 +81,7 @@ fun CalendarScreen(
     onSelectDay: (Long?) -> Unit,
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
-    onAddTask: (String, String, TaskPriority, Boolean) -> Unit,
+    onAddTask: (String, String, TaskPriority, Int, Int, Boolean, Boolean) -> Unit,
     onToggleCompleted: (String, Boolean) -> Unit,
     onDeleteTask: (String) -> Unit,
     onClearError: () -> Unit,
@@ -222,7 +225,7 @@ private fun DayAgendaDetailPane(
     uiState: CalendarTaskUiState,
     showBackButton: Boolean,
     onBack: () -> Unit,
-    onAddTask: (String, String, TaskPriority, Boolean) -> Unit,
+    onAddTask: (String, String, TaskPriority, Int, Int, Boolean, Boolean) -> Unit,
     onToggleCompleted: (String, Boolean) -> Unit,
     onDeleteTask: (String) -> Unit,
     onClearError: () -> Unit,
@@ -231,7 +234,10 @@ private fun DayAgendaDetailPane(
     var title by rememberSaveable { mutableStateOf("") }
     var description by rememberSaveable { mutableStateOf("") }
     var priority by rememberSaveable { mutableStateOf(TaskPriority.MEDIUM) }
+    var hourText by rememberSaveable { mutableStateOf("09") }
+    var minuteText by rememberSaveable { mutableStateOf("00") }
     var enableReminder by rememberSaveable { mutableStateOf(true) }
+    var syncGoogleCalendar by rememberSaveable { mutableStateOf(false) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -282,6 +288,24 @@ private fun DayAgendaDetailPane(
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            value = hourText,
+                            onValueChange = { if (it.length <= 2) hourText = it },
+                            label = { Text("Hora (0-23)") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.weight(1f),
+                        )
+                        OutlinedTextField(
+                            value = minuteText,
+                            onValueChange = { if (it.length <= 2) minuteText = it },
+                            label = { Text("Min (0-59)") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TaskPriority.entries.forEach { itemPriority ->
                             FilterChip(
                                 selected = priority == itemPriority,
@@ -299,9 +323,34 @@ private fun DayAgendaDetailPane(
                         Text(text = "Recordatorio", style = MaterialTheme.typography.bodyLarge)
                         Switch(checked = enableReminder, onCheckedChange = { enableReminder = it })
                     }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "Sincronizar con Google Calendar (opcional)",
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Switch(
+                            checked = syncGoogleCalendar,
+                            onCheckedChange = { syncGoogleCalendar = it },
+                        )
+                    }
                     Button(
                         onClick = {
-                            onAddTask(title, description, priority, enableReminder)
+                            val hour = hourText.toIntOrNull() ?: 9
+                            val minute = minuteText.toIntOrNull() ?: 0
+                            onAddTask(
+                                title,
+                                description,
+                                priority,
+                                hour,
+                                minute,
+                                enableReminder,
+                                syncGoogleCalendar,
+                            )
                             if (title.isNotBlank()) {
                                 title = ""
                                 description = ""

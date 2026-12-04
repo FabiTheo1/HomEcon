@@ -11,6 +11,7 @@ import com.homecon.app.model.SyncStatus
 import com.homecon.app.model.TaskPriority
 import com.homecon.app.model.Transaction
 import com.homecon.app.model.TransactionType
+import com.homecon.app.ui.AccountTransferRecord
 
 @Entity(tableName = "transactions")
 data class TransactionEntity(
@@ -84,12 +85,28 @@ data class HouseholdTaskEntity(
     @ColumnInfo(name = "is_deleted") val isDeleted: Boolean,
 )
 
-fun AccountTransferEntity.toDomain() = AccountTransfers(
-    id, sourceLabel, targetLabel, amount, dateEpochMillis, isExternalIncome, syncStatus,
+// Convierte entidad de Room a registro de historial para la UI.
+fun AccountTransferEntity.toDomain(dateLabel: String): AccountTransferRecord = AccountTransferRecord(
+    id = id,
+    sourceLabel = sourceLabel,
+    targetLabel = targetLabel,
+    amount = amount,
+    dateLabel = dateLabel,
+    isExternalIncome = isExternalIncome,
 )
 
-fun AccountTransferEntity.toEntity() = AccountTransferEntity(
-    id, sourceLabel, targetLabel, amount, dateEpochMillis, isExternalIncome, syncStatus,
+// Convierte registro de historial a entidad persistible en Room.
+fun AccountTransferRecord.toEntity(
+    dateEpochMillis: Long,
+    syncStatus: SyncStatus,
+): AccountTransferEntity = AccountTransferEntity(
+    id = id,
+    sourceLabel = sourceLabel,
+    targetLabel = targetLabel,
+    amount = amount,
+    dateEpochMillis = dateEpochMillis,
+    isExternalIncome = isExternalIncome,
+    syncStatus = syncStatus,
 )
 
 fun TransactionEntity.toDomain() = Transaction(

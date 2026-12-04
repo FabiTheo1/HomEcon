@@ -97,20 +97,38 @@ class CalendarTaskViewModel(
         title: String,
         description: String,
         priority: TaskPriority,
+        hour: Int,
+        minute: Int,
         enableReminder: Boolean,
+        syncWithGoogleCalendar: Boolean = false,
     ) {
         if (title.isBlank()) {
             errorMessage.value = "Introduce un título para la tarea"
             return
         }
+        val safeHour = hour.coerceIn(0, 23)
+        val safeMinute = minute.coerceIn(0, 59)
         val dayStart = selectedDayStartMillis.value
             ?: LocalDate.now().atStartOfDay(zoneId).toInstant().toEpochMilli()
-        val dueMillis = dayStart + DEFAULT_TASK_HOUR_OFFSET_MILLIS
+        val selectedDate = Instant.ofEpochMilli(dayStart).atZone(zoneId).toLocalDate()
+        // Combina la fecha del dia con la hora y minuto elegidos por el usuario.
+        val dueMillis = selectedDate
+            .atTime(safeHour, safeMinute)
+            .atZone(zoneId)
+            .toInstant()
+            .toEpochMilli()
         val reminderMillis = if (enableReminder) dueMillis else null
         errorMessage.value = null
 
         viewModelScope.launch {
-            repository.addTask(title, description, dueMillis, reminderMillis, priority)
+            repository.addTask(
+                title = title,
+                description = description,
+                dueEpochMillis = dueMillis,
+                reminderEpochMillis = reminderMillis,
+                priority = priority,
+                syncWithGoogleCalendar = syncWithGoogleCalendar,
+            )
         }
     }
 

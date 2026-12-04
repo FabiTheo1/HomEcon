@@ -38,6 +38,17 @@ class PinStorage(context: Context) {
         return MessageDigest.isEqual(expected, hashPin(pin, salt))
     }
 
+    fun getUserName(): String = prefs.getString(KEY_USER_NAME, "").orEmpty()
+
+    fun hasUserAndPin(): Boolean = getUserName().isNotBlank() && hasPin()
+
+    fun saveUserAndPin(userName: String, pin: String) {
+        val cleanName = userName.trim()
+        require(cleanName.isNotEmpty()) { "User name cannot be blank" }
+        savePin(pin)
+        prefs.edit().putString(KEY_USER_NAME, cleanName).apply()
+    }
+
     private fun hashPin(pin: String, salt: ByteArray): ByteArray {
         val digest = MessageDigest.getInstance("SHA-256")
         digest.update(salt)
@@ -45,6 +56,7 @@ class PinStorage(context: Context) {
     }
 
     private companion object {
+        const val KEY_USER_NAME = "user_name"
         const val PREFS_NAME = "homecon_security_prefs"
         const val KEY_PIN_SALT = "pin_salt"
         const val KEY_PIN_HASH = "pin_hash"
