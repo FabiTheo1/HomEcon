@@ -81,6 +81,26 @@ class FinanceViewModel(
         viewModelScope.launch { repository.deleteTransaction(id) }
     }
 
+    fun updateTransaction(
+        id: String,
+        title: String,
+        amountText: String,
+        type: TransactionType,
+        category: String,
+        notes: String,
+    ): Boolean {
+        val amount = amountText.replace(',', '.').toDoubleOrNull()
+        if (title.isBlank() || amount == null || amount <= 0.0) {
+            errorMessage.value = "Introduce un concepto y un importe válido"
+            return false
+        }
+        errorMessage.value = null
+        viewModelScope.launch {
+            repository.updateTransaction(id, title, amount, type, category, notes)
+        }
+        return true
+    }
+
     fun contributeToGoal(goalId: String, deltaAmount: Double) {
         viewModelScope.launch { repository.contributeToGoal(goalId, deltaAmount) }
     }

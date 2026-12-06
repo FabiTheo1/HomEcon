@@ -20,8 +20,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.homecon.app.R
 import com.homecon.app.viewmodel.HomeUiState
 import com.homecon.app.viewmodel.HomeViewModel
 
@@ -62,43 +64,52 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(text = "Resumen del hogar", style = MaterialTheme.typography.headlineMedium)
+                Text(
+                    text = stringResource(R.string.home_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                )
                 SyncStatusBadge(status = uiState.syncBadgeStatus)
             }
         }
         item {
             SummaryCard(
-                title = "Balance neto",
+                title = stringResource(R.string.home_net_balance),
                 value = formatEuro(uiState.netBalance),
-                subtitle = "Ingresos ${formatEuro(uiState.totalIncome)} · " +
-                    "Gastos ${formatEuro(uiState.totalExpenses)}",
+                subtitle = stringResource(
+                    R.string.home_income_expense_summary,
+                    formatEuro(uiState.totalIncome),
+                    formatEuro(uiState.totalExpenses),
+                ),
                 icon = Icons.Outlined.AccountBalanceWallet,
                 onClick = onOpenFinance,
             )
         }
         item {
             SummaryCard(
-                title = "Metas de ahorro",
-                value = "${uiState.savingsProgressPercent}%",
-                subtitle = "Progreso global de objetivos activos",
+                title = stringResource(R.string.home_savings_goals),
+                value = stringResource(
+                    R.string.home_savings_progress_value,
+                    uiState.savingsProgressPercent,
+                ),
+                subtitle = stringResource(R.string.home_savings_subtitle),
                 icon = Icons.Outlined.Savings,
                 onClick = onOpenFinance,
             )
         }
         item {
             SummaryCard(
-                title = "Simulador SIS",
+                title = stringResource(R.string.home_sis_title),
                 value = formatEuro(uiState.portfolioCostBasis),
-                subtitle = "Capital invertido en cartera educativa",
+                subtitle = stringResource(R.string.home_sis_subtitle),
                 icon = Icons.Outlined.ShowChart,
                 onClick = onOpenSis,
             )
         }
         item {
             SummaryCard(
-                title = "Tareas pendientes",
+                title = stringResource(R.string.home_pending_tasks),
                 value = uiState.pendingTasksCount.toString(),
-                subtitle = "Pulsa para abrir el calendario doméstico",
+                subtitle = stringResource(R.string.home_pending_tasks_subtitle),
                 icon = Icons.Outlined.CalendarMonth,
                 onClick = onOpenCalendar,
             )
@@ -106,7 +117,7 @@ fun HomeScreen(
         if (uiState.upcomingTasks.isNotEmpty()) {
             item {
                 Text(
-                    text = "Próximas tareas",
+                    text = stringResource(R.string.home_upcoming_tasks),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(top = 4.dp),
                 )

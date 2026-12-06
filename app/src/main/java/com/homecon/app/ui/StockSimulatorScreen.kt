@@ -39,9 +39,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.homecon.app.R
 import com.homecon.app.viewmodel.PortfolioItemUi
 import com.homecon.app.viewmodel.StockSimulatorUiState
 import com.homecon.app.viewmodel.StockSimulatorViewModel
@@ -110,7 +112,7 @@ fun StockSimulatorScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = "Selecciona una posición para ver su gráfico y detalle",
+                    text = stringResource(R.string.sis_empty_detail),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -144,7 +146,10 @@ private fun PortfolioListPane(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(text = "Simulador SIS", style = MaterialTheme.typography.headlineMedium)
+                Text(
+                    text = stringResource(R.string.sis_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                )
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -155,7 +160,10 @@ private fun PortfolioListPane(
                         enabled = !uiState.isRefreshing,
                         modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
                     ) {
-                        Icon(Icons.Outlined.Refresh, contentDescription = "Actualizar cotizaciones")
+                        Icon(
+                            Icons.Outlined.Refresh,
+                            contentDescription = stringResource(R.string.sis_refresh_quotes),
+                        )
                     }
                 }
             }
@@ -165,12 +173,12 @@ private fun PortfolioListPane(
         }
         item {
             SummaryCard(
-                title = "Valor de cartera",
+                title = stringResource(R.string.sis_portfolio_value),
                 value = formatEuro(uiState.totalPortfolioValue),
                 subtitle = if (uiState.isOfflineMode) {
-                    "Modo sin conexión (últimos datos en caché)"
+                    stringResource(R.string.sis_offline_subtitle)
                 } else {
-                    "Simulación educativa sin dinero real"
+                    stringResource(R.string.sis_educational_subtitle)
                 },
             )
         }
@@ -180,11 +188,14 @@ private fun PortfolioListPane(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text(text = "Nueva posición simulada", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = stringResource(R.string.sis_new_position_title),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
                     OutlinedTextField(
                         value = symbol,
                         onValueChange = { symbol = it },
-                        label = { Text("Ticker (ej. AAPL)") },
+                        label = { Text(stringResource(R.string.sis_ticker_label)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -192,7 +203,7 @@ private fun PortfolioListPane(
                         OutlinedTextField(
                             value = shares,
                             onValueChange = { shares = it },
-                            label = { Text("Acciones") },
+                            label = { Text(stringResource(R.string.sis_shares_label)) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             modifier = Modifier.weight(1f),
@@ -200,7 +211,7 @@ private fun PortfolioListPane(
                         OutlinedTextField(
                             value = price,
                             onValueChange = { price = it },
-                            label = { Text("Precio (€)") },
+                            label = { Text(stringResource(R.string.sis_price_label)) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             modifier = Modifier.weight(1f),
@@ -217,7 +228,7 @@ private fun PortfolioListPane(
                         },
                         modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
                     ) {
-                        Text("Añadir a cartera")
+                        Text(stringResource(R.string.sis_add_position_button))
                     }
                 }
             }
@@ -243,7 +254,11 @@ private fun PortfolioListPane(
                     Column {
                         Text(text = item.position.symbol, style = MaterialTheme.typography.titleMedium)
                         Text(
-                            text = "${item.position.shares} acc · Base ${formatEuro(item.position.averageBuyPrice)}",
+                            text = stringResource(
+                                R.string.sis_position_subtitle,
+                                item.position.shares.toString(),
+                                formatEuro(item.position.averageBuyPrice),
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }
@@ -281,7 +296,10 @@ private fun StockChartDetailPane(
                     onClick = onBack,
                     modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
                 ) {
-                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Volver")
+                    Icon(
+                        Icons.AutoMirrored.Outlined.ArrowBack,
+                        contentDescription = stringResource(R.string.common_back),
+                    )
                 }
             }
             Column {
@@ -298,7 +316,10 @@ private fun StockChartDetailPane(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(text = "Evolución simulada", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = stringResource(R.string.sis_chart_title),
+                    style = MaterialTheme.typography.titleMedium,
+                )
                 val base = item.position.averageBuyPrice.coerceAtLeast(1.0)
                 val current = item.currentQuote?.currentPrice ?: base
                 val points = listOf(base * 0.96, base * 1.01, base, (base + current) / 2.0, current)
@@ -325,16 +346,16 @@ private fun StockChartDetailPane(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(
-                    text = "Valor de mercado: ${formatEuro(item.marketValue)}",
+                    text = stringResource(R.string.sis_market_value, formatEuro(item.marketValue)),
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                    text = "Resultado latente: ${formatEuro(item.gainLoss)}",
+                    text = stringResource(R.string.sis_unrealized_pnl, formatEuro(item.gainLoss)),
                     style = MaterialTheme.typography.bodyLarge,
                     color = lineColor,
                 )
                 Text(
-                    text = "Participaciones: ${item.position.shares}",
+                    text = stringResource(R.string.sis_shares_count, item.position.shares.toString()),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -344,7 +365,7 @@ private fun StockChartDetailPane(
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
             modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
         ) {
-            Text("Cerrar posición simulada")
+            Text(stringResource(R.string.sis_close_position_button))
         }
     }
 }

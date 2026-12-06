@@ -6,4 +6,122 @@
     <string name="nav_finance">Finanzas</string>
     <string name="nav_sis">Simulador SIS</string>
     <string name="nav_calendar">Calendario</string>
+    <string name="nav_savings_goals_title">Metas de Ahorro - HomEcon</string>
+    <string name="nav_tx_detail_title">Detalle de movimiento</string>
+
+    <string name="common_close">Cerrar</string>
+    <string name="common_back">Volver</string>
+    <string name="common_delete">Eliminar</string>
+    <string name="common_ok">OK</string>
+    <string name="common_cancel">Cancelar</string>
+    <string name="common_save_changes">Guardar cambios</string>
+
+    <string name="sync_local_only">Solo local</string>
+    <string name="sync_pending">Pendiente</string>
+    <string name="sync_synced">Sincronizado</string>
+    <string name="sync_conflict">Conflicto</string>
+
+    <string name="onboarding_title">Crear perfil y PIN</string>
+    <string name="onboarding_subtitle">Configura tu usuario y un PIN numérico para proteger HomEcon.</string>
+    <string name="onboarding_username_label">Nombre de usuario</string>
+    <string name="onboarding_pin_label">PIN (mín. 4 dígitos)</string>
+    <string name="onboarding_confirm_pin_label">Confirmar PIN</string>
+    <string name="onboarding_submit">Guardar y entrar</string>
+
+    <string name="unlock_title">Acceso a HomEcon</string>
+    <string name="unlock_user_prefix">Usuario: %1$s</string>
+    <string name="unlock_pin_label">Introduce tu PIN</string>
+    <string name="unlock_submit">Desbloquear</string>
+    <string name="unlock_biometric">Usar biometría</string>
+
+    <string name="home_title">Resumen del hogar</string>
+    <string name="home_net_balance">Balance neto</string>
+    <string name="home_income_expense_summary">Ingresos %1$s · Gastos %2$s</string>
+    <string name="home_savings_goals">Metas de ahorro</string>
+    <string name="home_savings_progress_value">%1$d%%</string>
+    <string name="home_savings_subtitle">Progreso global de objetivos activos</string>
+    <string name="home_sis_title">Simulador SIS</string>
+    <string name="home_sis_subtitle">Capital invertido en cartera educativa</string>
+    <string name="home_pending_tasks">Tareas pendientes</string>
+    <string name="home_pending_tasks_subtitle">Pulsa para abrir el calendario doméstico</string>
+    <string name="home_upcoming_tasks">Próximas tareas</string>
+
+    <string name="finance_title">Finanzas</string>
+    <string name="finance_accumulated_balance">Balance acumulado</string>
+    <string name="finance_savings_summary">Ahorrado: %1$s · %2$d/10 cuentas activas</string>
+    <string name="finance_savings_tap_hint">Toca para gestionar metas, aportes e historial</string>
+    <string name="finance_chart_title">Distribución de gastos</string>
+    <string name="finance_chart_empty">Aún no hay gastos registrados</string>
+    <string name="finance_chart_slice">%1$s · %2$d%% (%3$s)</string>
+    <string name="finance_new_tx_title">Nuevo movimiento</string>
+    <string name="finance_type_expense">Gasto</string>
+    <string name="finance_type_income">Ingreso</string>
+    <string name="finance_concept_label">Concepto</string>
+    <string name="finance_amount_label">Importe (€)</string>
+    <string name="finance_register_button">Registrar</string>
+    <string name="finance_recent_tx">Movimientos recientes</string>
+    <string name="finance_tx_item_subtitle">%1$s · %2$s%3$s</string>
+    <string name="finance_cat_home">Hogar</string>
+    <string name="finance_cat_food">Alimentación</string>
+    <string name="finance_cat_utilities">Suministros</string>
+    <string name="finance_cat_leisure">Ocio</string>
+    <string name="finance_cat_salary">Nómina</string>
+
+    <string name="tx_detail_id_label">ID: %1$s</string>
+    <string name="tx_detail_category_label">Categoría</string>
+    <string name="tx_detail_notes_label">Notas (opcional)</string>
+    <string name="tx_detail_delete_button">Eliminar movimiento</string>
+    <string name="tx_detail_not_found">No se encontró el movimiento solicitado.</string>
+
+    <string name="savings_available_capital_title">Capital disponible en cuenta principal</string>
+    <string name="savings_active_accounts_count">Cuentas activas: %1$d de 10 permitidas</string>
+    <string name="savings_new_goal_title">Nueva meta de ahorro</string>
+    <string name="savings_goal_title_label">Título de la cuenta / meta</string>
+    <string name="savings_goal_target_label">Meta deseada (€)</string>
+    <string name="savings_goal_initial_label">Aporte inicial (€)</string>
+    <string name="savings_create_goal_button">Crear cuenta de ahorro</string>
+    <string name="savings_max_goals_reached">Máximo de 10 cuentas alcanzado</string>
+    <string name="savings_accounts_header">Cuentas de ahorro (%1$d/10)</string>
+    <string name="savings_accounts_empty">Aún no tienes metas de ahorro creadas.</string>
+    <string name="savings_add_funds_button">Aportar capital</string>
+    <string name="savings_history_header">Historial de movimientos e ingresos</string>
+    <string name="savings_dialog_title">Aportar a %1$s</string>
+    <string name="savings_dialog_available">Disponible en cuenta principal: %1$s</string>
+    <string name="savings_dialog_amount_label">Cantidad a transferir (€)</string>
+    <string name="savings_dialog_transfer">Transferir</string>
+
+    <string name="sis_title">Simulador SIS</string>
+    <string name="sis_refresh_quotes">Actualizar cotizaciones</string>
+    <string name="sis_portfolio_value">Valor de cartera</string>
+    <string name="sis_offline_subtitle">Modo sin conexión (últimos datos en caché)</string>
+    <string name="sis_educational_subtitle">Simulación educativa sin dinero real</string>
+    <string name="sis_new_position_title">Nueva posición simulada</string>
+    <string name="sis_ticker_label">Ticker (ej. AAPL)</string>
+    <string name="sis_shares_label">Acciones</string>
+    <string name="sis_price_label">Precio (€)</string>
+    <string name="sis_add_position_button">Añadir a cartera</string>
+    <string name="sis_position_subtitle">%1$s acc · Base %2$s</string>
+    <string name="sis_empty_detail">Selecciona una posición para ver su gráfico y detalle</string>
+    <string name="sis_chart_title">Evolución simulada</string>
+    <string name="sis_market_value">Valor de mercado: %1$s</string>
+    <string name="sis_unrealized_pnl">Resultado latente: %1$s</string>
+    <string name="sis_shares_count">Participaciones: %1$s</string>
+    <string name="sis_close_position_button">Cerrar posición simulada</string>
+
+    <string name="calendar_title">Calendario</string>
+    <string name="calendar_prev_month">Mes anterior</string>
+    <string name="calendar_next_month">Mes siguiente</string>
+    <string name="calendar_empty_detail">Selecciona un día del calendario para ver o crear tareas</string>
+    <string name="calendar_day_agenda_fallback">Agenda del día</string>
+    <string name="calendar_new_task_title">Nueva tarea doméstica</string>
+    <string name="calendar_task_title_label">Título</string>
+    <string name="calendar_task_notes_label">Notas (opcional)</string>
+    <string name="calendar_hour_label">Hora (0-23)</string>
+    <string name="calendar_minute_label">Min (0-59)</string>
+    <string name="calendar_reminder_label">Recordatorio</string>
+    <string name="calendar_add_task_button">Añadir tarea</string>
+    <string name="calendar_delete_task">Eliminar tarea</string>
+    <string name="calendar_priority_low">Baja</string>
+    <string name="calendar_priority_medium">Media</string>
+    <string name="calendar_priority_high">Alta</string>
 </resources>

@@ -40,9 +40,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.homecon.app.R
 import com.homecon.app.model.TransactionType
 import com.homecon.app.viewmodel.CategoryExpenseSlice
 import com.homecon.app.viewmodel.FinanceUiState
@@ -57,12 +59,19 @@ private val ChartPalette = listOf(
     Color(0xFFBA1A1A),
 )
 
-private val DefaultCategories = listOf("Hogar", "Alimentación", "Suministros", "Ocio", "Nómina")
+private val DefaultCategoryResIds = listOf(
+    R.string.finance_cat_home,
+    R.string.finance_cat_food,
+    R.string.finance_cat_utilities,
+    R.string.finance_cat_leisure,
+    R.string.finance_cat_salary,
+)
 
 @Composable
 fun FinanceRoute(
     viewModel: FinanceViewModel,
     onOpenSavingsGoals: () -> Unit,
+    onOpenTransactionDetail: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -71,6 +80,7 @@ fun FinanceRoute(
         onAddTransaction = viewModel::addTransaction,
         onDeleteTransaction = viewModel::deleteTransaction,
         onOpenSavingsGoals = onOpenSavingsGoals,
+        onOpenTransactionDetail = onOpenTransactionDetail,
         onClearError = viewModel::clearError,
         modifier = modifier,
     )
@@ -82,6 +92,7 @@ fun FinanceScreen(
     onAddTransaction: (String, String, TransactionType, String) -> Unit,
     onDeleteTransaction: (String) -> Unit,
     onOpenSavingsGoals: () -> Unit,
+    onOpenTransactionDetail: (String) -> Unit,
     onClearError: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -99,7 +110,10 @@ fun FinanceScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(text = "Finanzas", style = MaterialTheme.typography.headlineMedium)
+                Text(
+                    text = stringResource(R.string.finance_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                )
                 SyncStatusBadge(status = uiState.syncBadgeStatus)
             }
         }
@@ -108,10 +122,13 @@ fun FinanceScreen(
         }
         item {
             SummaryCard(
-                title = "Balance acumulado",
+                title = stringResource(R.string.finance_accumulated_balance),
                 value = formatEuro(uiState.totalIncome - uiState.totalExpenses),
-                subtitle = "Ingresos ${formatEuro(uiState.totalIncome)} · " +
-                        "Gastos ${formatEuro(uiState.totalExpenses)}",
+                subtitle = stringResource(
+                    R.string.home_income_expense_summary,
+                    formatEuro(uiState.totalIncome),
+                    formatEuro(uiState.totalExpenses),
+                ),
             )
         }
         // Unico acceso directo hacia SavingsGoalsScreen desde Finanzas.
@@ -126,13 +143,20 @@ fun FinanceScreen(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Text(text = "Metas de ahorro", style = MaterialTheme.typography.titleLarge)
                     Text(
-                        text = "Ahorrado: ${formatEuro(totalSaved)} · $goalCount/10 cuentas activas",
+                        text = stringResource(R.string.home_savings_goals),
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                    Text(
+                        text = stringResource(
+                            R.string.finance_savings_summary,
+                            formatEuro(totalSaved),
+                            goalCount,
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     Text(
-                        text = "Toca para gestionar metas, aportes e historial",
+                        text = stringResource(R.string.finance_savings_tap_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -142,9 +166,17 @@ fun FinanceScreen(
         item { ExpenseDistributionChart(slices = uiState.expenseDistribution) }
         item { TransactionFormSection(onSubmit = onAddTransaction) }
 
-        item { Text(text = "Movimientos recientes", style = MaterialTheme.typography.titleLarge) }
+        item {
+            Text(
+                text = stringResource(R.string.finance_recent_tx),
+                style = MaterialTheme.typography.titleLarge,
+            )
+        }
         items(uiState.transactions, key = { it.id }) { tx ->
-            Card(modifier = Modifier.fillMaxWidth()) {
+            Card(
+                onClick = { onOpenTransactionDetail(tx.id) },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -154,7 +186,12 @@ fun FinanceScreen(
                         Text(text = tx.title, style = MaterialTheme.typography.titleMedium)
                         val sign = if (tx.type == TransactionType.INCOME) "+" else "-"
                         Text(
-                            text = "${tx.category} · $sign${formatEuro(tx.amount)}",
+                            text = stringResource(
+                                R.string.finance_tx_item_subtitle,
+                                tx.category,
+                                sign,
+                                formatEuro(tx.amount),
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -163,7 +200,10 @@ fun FinanceScreen(
                         onClick = { onDeleteTransaction(tx.id) },
                         modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
                     ) {
-                        Icon(imageVector = Icons.Outlined.Delete, contentDescription = "Eliminar")
+                        Icon(
+                            imageVector = Icons.Outlined.Delete,
+                            contentDescription = stringResource(R.string.common_delete),
+                        )
                     }
                 }
             }
@@ -181,10 +221,13 @@ private fun ExpenseDistributionChart(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(text = "Distribución de gastos", style = MaterialTheme.typography.titleLarge)
+            Text(
+                text = stringResource(R.string.finance_chart_title),
+                style = MaterialTheme.typography.titleLarge,
+            )
             if (slices.isEmpty()) {
                 Text(
-                    text = "Aún no hay gastos registrados",
+                    text = stringResource(R.string.finance_chart_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -228,7 +271,12 @@ private fun ExpenseDistributionChart(
                                 )
                                 val pct = (slice.percentage * 100f).roundToInt()
                                 Text(
-                                    text = "${slice.category} · $pct% (${formatEuro(slice.amount)})",
+                                    text = stringResource(
+                                        R.string.finance_chart_slice,
+                                        slice.category,
+                                        pct,
+                                        formatEuro(slice.amount),
+                                    ),
                                     style = MaterialTheme.typography.bodyMedium,
                                 )
                             }
@@ -246,42 +294,46 @@ private fun TransactionFormSection(
     onSubmit: (String, String, TransactionType, String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val defaultCategories = DefaultCategoryResIds.map { stringResource(it) }
     var title by rememberSaveable { mutableStateOf("") }
     var amount by rememberSaveable { mutableStateOf("") }
     var selectedType by rememberSaveable { mutableStateOf(TransactionType.EXPENSE) }
-    var selectedCategory by rememberSaveable { mutableStateOf(DefaultCategories.first()) }
+    var selectedCategory by rememberSaveable { mutableStateOf(defaultCategories.first()) }
 
     ElevatedCard(modifier = modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(text = "Nuevo movimiento", style = MaterialTheme.typography.titleLarge)
+            Text(
+                text = stringResource(R.string.finance_new_tx_title),
+                style = MaterialTheme.typography.titleLarge,
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(
                     selected = selectedType == TransactionType.EXPENSE,
                     onClick = { selectedType = TransactionType.EXPENSE },
-                    label = { Text("Gasto") },
+                    label = { Text(stringResource(R.string.finance_type_expense)) },
                     modifier = Modifier.defaultMinSize(minHeight = 48.dp),
                 )
                 FilterChip(
                     selected = selectedType == TransactionType.INCOME,
                     onClick = { selectedType = TransactionType.INCOME },
-                    label = { Text("Ingreso") },
+                    label = { Text(stringResource(R.string.finance_type_income)) },
                     modifier = Modifier.defaultMinSize(minHeight = 48.dp),
                 )
             }
             OutlinedTextField(
                 value = title,
                 onValueChange = { title = it },
-                label = { Text("Concepto") },
+                label = { Text(stringResource(R.string.finance_concept_label)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = amount,
                 onValueChange = { amount = it },
-                label = { Text("Importe (€)") },
+                label = { Text(stringResource(R.string.finance_amount_label)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth(),
@@ -290,7 +342,7 @@ private fun TransactionFormSection(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                DefaultCategories.forEach { category ->
+                defaultCategories.forEach { category ->
                     FilterChip(
                         selected = selectedCategory == category,
                         onClick = { selectedCategory = category },
@@ -309,7 +361,7 @@ private fun TransactionFormSection(
                 },
                 modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
             ) {
-                Text("Registrar")
+                Text(stringResource(R.string.finance_register_button))
             }
         }
     }

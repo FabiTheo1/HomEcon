@@ -11,7 +11,28 @@ Aplicación para Android en Kotlin con Jetpack Compose, Material 3, Room, WorkMa
 - **Acceso con usuario, PIN y biometría:** pide crear un usuario y un PIN al abrir la app por primera vez, guarda el PIN con hash SHA-256 y desbloquea la sesión con PIN o con `BiometricPrompt`.
 - **Interfaz por tamaño de pantalla:** en teléfono usa `NavigationBar` y una columna; en tablet usa `NavigationDrawer` y la vista de lista y detalle (`AdaptiveMasterDetailPane`) en Simulador SIS y Calendario.
 
-## Uso de la IA en el proyecto
+## Alcance respecto a los mockups de la UT1
+
+Este MVP implementa la estructura de navegación, persistencia en Room y arquitectura MVVM definidas en la UT1:
+
+- **Pantallas y funciones implementadas:** acceso con perfil y PIN / biometría (`OnboardingPinScreen` y `PinUnlockScreen`), Inicio (`HomeScreen`), Finanzas con gráfico, formulario y detalle/edición por parámetro `id` (`FinanceScreen` y `TransactionDetailScreen` mediante `sealed class HomEconRoute`), Metas de ahorro con límite de 10 cuentas e historial (`SavingsGoalsScreen`), Simulador SIS con lista y detalle (`StockSimulatorScreen`) y Calendario de tareas con hora, minuto y recordatorios con `WorkManager` (`CalendarScreen`).
+- **Adaptaciones y funciones pospuestas:**
+  - La base de datos en nube con Firebase se deja en contratos y adaptadores sin conexión (`NoOpCloudDataSource`) para no sustituir Room en la UT2.
+  - La consulta en vivo de bolsa con APIs externas (Google Finance / Yahoo Finance) queda pospuesta al requerir claves de API, manteniendo la simulación y la caché de cotizaciones en Room.
+  - La sincronización con Google Calendar se descartó para mantener todas las tareas y recordatorios dentro del dispositivo mediante Room y `WorkManager`.
+
+## Comparativa visual (Mockup UT1 vs. App en ejecución)
+
+Capturas tomadas en dos emuladores (AVD) distintos del proyecto en ejecución:
+
+| Pantalla | Mockup UT1 | AVD 1 — Teléfono (`Pixel 9a API 37.2`) | AVD 2 — Tablet (`Small Tablet API 36.0`) |
+|---|---|---|---|
+| Inicio (navegación y resumen) | Diseño unicolumna con barra inferior en móvil y menú lateral en tablet definido en UT1 | ![HomEcon en Pixel 9a API 37.2](docs/capturas/ImagenSmartphone.png) | ![HomEcon en Small Tablet API 36.0](docs/capturas/ImagenTablet.png) |
+
+- **AVD 1 (`Pixel 9a API 37.2`):** muestra la barra inferior (`NavigationBar`) con 4 destinos, la barra superior con la fuente configurada y los datos leídos desde Room.
+- **AVD 2 (`Small Tablet API 36.0`):** muestra el menú lateral (`PermanentNavigationDrawer`) y las tarjetas de resumen adaptadas al ancho de tablet.
+
+## Uso de IA
 
 En el desarrollo de HomEcon se han usado dos herramientas de IA: **Gemini** (en el navegador) y **Antigravity ADE** (en el editor de código).
 

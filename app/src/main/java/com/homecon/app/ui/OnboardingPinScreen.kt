@@ -26,10 +26,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.homecon.app.R
 
 @Composable
 private fun CenteredAuthContainer(
@@ -70,12 +72,12 @@ fun OnboardingPinScreen(
 
     CenteredAuthContainer(modifier = modifier) {
         Text(
-            text = "Crear perfil y PIN",
+            text = stringResource(R.string.onboarding_title),
             style = MaterialTheme.typography.headlineMedium,
             textAlign = TextAlign.Center,
         )
         Text(
-            text = "Configura tu usuario y un PIN numérico para proteger HomEcon.",
+            text = stringResource(R.string.onboarding_subtitle),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -91,14 +93,14 @@ fun OnboardingPinScreen(
                 OutlinedTextField(
                     value = userName,
                     onValueChange = { userName = it },
-                    label = { Text("Nombre de usuario") },
+                    label = { Text(stringResource(R.string.onboarding_username_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
                 )
                 OutlinedTextField(
                     value = pin,
                     onValueChange = { if (it.length <= 8) pin = it },
-                    label = { Text("PIN (mín. 4 dígitos)") },
+                    label = { Text(stringResource(R.string.onboarding_pin_label)) },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
@@ -107,7 +109,7 @@ fun OnboardingPinScreen(
                 OutlinedTextField(
                     value = confirmPin,
                     onValueChange = { if (it.length <= 8) confirmPin = it },
-                    label = { Text("Confirmar PIN") },
+                    label = { Text(stringResource(R.string.onboarding_confirm_pin_label)) },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
@@ -117,7 +119,7 @@ fun OnboardingPinScreen(
                     onClick = { onCreateAccount(userName, pin, confirmPin) },
                     modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
                 ) {
-                    Text("Guardar y entrar")
+                    Text(stringResource(R.string.onboarding_submit))
                 }
             }
         }
@@ -138,13 +140,13 @@ fun PinUnlockScreen(
 
     CenteredAuthContainer(modifier = modifier) {
         Text(
-            text = "Acceso a HomEcon",
+            text = stringResource(R.string.unlock_title),
             style = MaterialTheme.typography.headlineMedium,
             textAlign = TextAlign.Center,
         )
         if (userName.isNotBlank()) {
             Text(
-                text = "Usuario: $userName",
+                text = stringResource(R.string.unlock_user_prefix, userName),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -161,7 +163,7 @@ fun PinUnlockScreen(
                 OutlinedTextField(
                     value = pinInput,
                     onValueChange = { if (it.length <= 8) pinInput = it },
-                    label = { Text("Introduce tu PIN") },
+                    label = { Text(stringResource(R.string.unlock_pin_label)) },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
@@ -174,14 +176,14 @@ fun PinUnlockScreen(
                     },
                     modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
                 ) {
-                    Text("Desbloquear")
+                    Text(stringResource(R.string.unlock_submit))
                 }
                 if (biometricAvailable) {
                     OutlinedButton(
                         onClick = onRequestBiometric,
                         modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
                     ) {
-                        Text("Usar biometría")
+                        Text(stringResource(R.string.unlock_biometric))
                     }
                 }
             }

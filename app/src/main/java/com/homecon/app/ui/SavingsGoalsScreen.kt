@@ -13,14 +13,15 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.homecon.app.R
 import com.homecon.app.ui.theme.ForestGreenDark
 import com.homecon.app.ui.theme.OnForestGreenDark
 import com.homecon.app.viewmodel.SavingsGoalsViewModel
-import java.util.Locale
 
 @Composable
 fun SavingsGoalsRoute(
@@ -58,13 +59,13 @@ fun SavingsGoalsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Metas de Ahorro - HomEcon") },
+                title = { Text(stringResource(R.string.nav_savings_goals_title)) },
                 navigationIcon = {
                     // Area tactil minima de 48dp garantizada por IconButton.
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Volver"
+                            contentDescription = stringResource(R.string.common_back)
                         )
                     }
                 },
@@ -114,7 +115,7 @@ fun SavingsGoalsScreen(
                                 modifier = Modifier.weight(1f)
                             )
                             TextButton(onClick = onDismissError) {
-                                Text("OK")
+                                Text(stringResource(R.string.common_ok))
                             }
                         }
                     }
@@ -132,8 +133,8 @@ fun SavingsGoalsScreen(
                     onTargetChange = { targetInput = it },
                     onInitialDepositChange = { initialDepositInput = it },
                     onSubmit = {
-                        val target = targetInput.toDoubleOrNull() ?: 0.0
-                        val initial = initialDepositInput.toDoubleOrNull() ?: 0.0
+                        val target = targetInput.replace(',', '.').toDoubleOrNull() ?: 0.0
+                        val initial = initialDepositInput.replace(',', '.').toDoubleOrNull() ?: 0.0
                         onCreateGoal(goalTitle, target, initial)
                         goalTitle = ""
                         targetInput = ""
@@ -145,7 +146,7 @@ fun SavingsGoalsScreen(
             // Listado de cuentas de ahorro activas.
             item {
                 Text(
-                    text = "Cuentas de ahorro (${uiState.savingsAccounts.size}/10)",
+                    text = stringResource(R.string.savings_accounts_header, uiState.savingsAccounts.size),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -154,7 +155,7 @@ fun SavingsGoalsScreen(
             if (uiState.savingsAccounts.isEmpty()) {
                 item {
                     Text(
-                        text = "Aun no tienes metas de ahorro creadas.",
+                        text = stringResource(R.string.savings_accounts_empty),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -171,7 +172,7 @@ fun SavingsGoalsScreen(
             // Historial de transferencias entre cuentas e ingresos.
             item {
                 Text(
-                    text = "Historial de movimientos e ingresos",
+                    text = stringResource(R.string.savings_history_header),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -207,16 +208,16 @@ private fun AvailableCapitalCard(availableCapital: Double, activeCount: Int) {
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = "Capital disponible en cuenta principal",
+                text = stringResource(R.string.savings_available_capital_title),
                 style = MaterialTheme.typography.labelMedium
             )
             Text(
-                text = String.format(Locale.US, "$%.2f", availableCapital),
+                text = formatEuro(availableCapital),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold
             )
             Text(
-                text = "Cuentas activas: $activeCount de 10 permitidas",
+                text = stringResource(R.string.savings_active_accounts_count, activeCount),
                 style = MaterialTheme.typography.bodySmall
             )
         }
@@ -240,14 +241,14 @@ private fun CreateGoalSection(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = "Nueva meta de ahorro",
+                text = stringResource(R.string.savings_new_goal_title),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold
             )
             OutlinedTextField(
                 value = title,
                 onValueChange = onTitleChange,
-                label = { Text("Titulo de la cuenta / meta") },
+                label = { Text(stringResource(R.string.savings_goal_title_label)) },
                 singleLine = true,
                 enabled = canCreate,
                 modifier = Modifier.fillMaxWidth()
@@ -256,7 +257,7 @@ private fun CreateGoalSection(
                 OutlinedTextField(
                     value = targetInput,
                     onValueChange = onTargetChange,
-                    label = { Text("Meta deseada ($)") },
+                    label = { Text(stringResource(R.string.savings_goal_target_label)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     enabled = canCreate,
@@ -265,7 +266,7 @@ private fun CreateGoalSection(
                 OutlinedTextField(
                     value = initialDepositInput,
                     onValueChange = onInitialDepositChange,
-                    label = { Text("Aporte inicial ($)") },
+                    label = { Text(stringResource(R.string.savings_goal_initial_label)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     enabled = canCreate,
@@ -281,7 +282,13 @@ private fun CreateGoalSection(
             ) {
                 Icon(Icons.Default.Add, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text(if (canCreate) "Crear cuenta de ahorro" else "Maximo de 10 cuentas alcanzado")
+                Text(
+                    if (canCreate) {
+                        stringResource(R.string.savings_create_goal_button)
+                    } else {
+                        stringResource(R.string.savings_max_goals_reached)
+                    }
+                )
             }
         }
     }
@@ -326,19 +333,14 @@ private fun SavingsAccountCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = String.format(
-                        Locale.US,
-                        "$%.2f / $%.2f",
-                        account.currentAmount,
-                        account.targetAmount
-                    ),
+                    text = "${formatEuro(account.currentAmount)} / ${formatEuro(account.targetAmount)}",
                     style = MaterialTheme.typography.bodyMedium
                 )
                 OutlinedButton(
                     onClick = onAddFundsClick,
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) {
-                    Text("Aportar capital")
+                    Text(stringResource(R.string.savings_add_funds_button))
                 }
             }
         }
@@ -367,13 +369,9 @@ private fun TransferHistoryRow(record: AccountTransferRecord) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            val sign = if (record.isExternalIncome) "+" else ""
             Text(
-                text = String.format(
-                    Locale.US,
-                    "%s$%.2f",
-                    if (record.isExternalIncome) "+" else "",
-                    record.amount
-                ),
+                text = "$sign${formatEuro(record.amount)}",
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 color = if (record.isExternalIncome) {
@@ -394,25 +392,24 @@ private fun ContributeGoalDialog(
     onConfirm: (Double) -> Unit
 ) {
     var amountInput by rememberSaveable { mutableStateOf("") }
-    val parsedAmount = amountInput.toDoubleOrNull() ?: 0.0
+    val parsedAmount = amountInput.replace(',', '.').toDoubleOrNull() ?: 0.0
     val isValid = parsedAmount > 0.0 && parsedAmount <= availableCapital
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Aportar a ${goal.title}") },
+        title = { Text(stringResource(R.string.savings_dialog_title, goal.title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = String.format(
-                        Locale.US,
-                        "Disponible en cuenta principal: $%.2f",
-                        availableCapital
+                    text = stringResource(
+                        R.string.savings_dialog_available,
+                        formatEuro(availableCapital)
                     )
                 )
                 OutlinedTextField(
                     value = amountInput,
                     onValueChange = { amountInput = it },
-                    label = { Text("Cantidad a transferir ($)") },
+                    label = { Text(stringResource(R.string.savings_dialog_amount_label)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     isError = amountInput.isNotEmpty() && !isValid
@@ -424,12 +421,12 @@ private fun ContributeGoalDialog(
                 onClick = { onConfirm(parsedAmount) },
                 enabled = isValid
             ) {
-                Text("Transferir")
+                Text(stringResource(R.string.savings_dialog_transfer))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancelar")
+                Text(stringResource(R.string.common_cancel))
             }
         }
     )

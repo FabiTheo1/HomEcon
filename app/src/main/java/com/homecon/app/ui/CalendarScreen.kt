@@ -40,11 +40,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.homecon.app.R
 import com.homecon.app.model.TaskPriority
 import com.homecon.app.viewmodel.CalendarDaySummary
 import com.homecon.app.viewmodel.CalendarTaskUiState
@@ -116,7 +118,7 @@ fun CalendarScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = "Selecciona un día del calendario para ver o crear tareas",
+                    text = stringResource(R.string.calendar_empty_detail),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -143,7 +145,10 @@ private fun MonthOverviewPane(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(text = "Calendario", style = MaterialTheme.typography.headlineMedium)
+            Text(
+                text = stringResource(R.string.calendar_title),
+                style = MaterialTheme.typography.headlineMedium,
+            )
             SyncStatusBadge(status = uiState.syncBadgeStatus)
         }
         Row(
@@ -155,14 +160,20 @@ private fun MonthOverviewPane(
                 onClick = onPreviousMonth,
                 modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
             ) {
-                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, contentDescription = "Mes anterior")
+                Icon(
+                    Icons.AutoMirrored.Outlined.KeyboardArrowLeft,
+                    contentDescription = stringResource(R.string.calendar_prev_month),
+                )
             }
             Text(text = uiState.monthLabel, style = MaterialTheme.typography.titleLarge)
             IconButton(
                 onClick = onNextMonth,
                 modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
             ) {
-                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = "Mes siguiente")
+                Icon(
+                    Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                    contentDescription = stringResource(R.string.calendar_next_month),
+                )
             }
         }
         Row(modifier = Modifier.fillMaxWidth()) {
@@ -252,11 +263,16 @@ private fun DayAgendaDetailPane(
                         onClick = onBack,
                         modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
                     ) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Volver")
+                        Icon(
+                            Icons.AutoMirrored.Outlined.ArrowBack,
+                            contentDescription = stringResource(R.string.common_back),
+                        )
                     }
                 }
                 Text(
-                    text = uiState.selectedDayLabel.ifBlank { "Agenda del día" },
+                    text = uiState.selectedDayLabel.ifBlank {
+                        stringResource(R.string.calendar_day_agenda_fallback)
+                    },
                     style = MaterialTheme.typography.headlineMedium,
                 )
             }
@@ -270,18 +286,21 @@ private fun DayAgendaDetailPane(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text(text = "Nueva tarea doméstica", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = stringResource(R.string.calendar_new_task_title),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
                     OutlinedTextField(
                         value = title,
                         onValueChange = { title = it },
-                        label = { Text("Título") },
+                        label = { Text(stringResource(R.string.calendar_task_title_label)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     OutlinedTextField(
                         value = description,
                         onValueChange = { description = it },
-                        label = { Text("Notas (opcional)") },
+                        label = { Text(stringResource(R.string.calendar_task_notes_label)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -289,7 +308,7 @@ private fun DayAgendaDetailPane(
                         OutlinedTextField(
                             value = hourText,
                             onValueChange = { if (it.length <= 2) hourText = it },
-                            label = { Text("Hora (0-23)") },
+                            label = { Text(stringResource(R.string.calendar_hour_label)) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.weight(1f),
@@ -297,7 +316,7 @@ private fun DayAgendaDetailPane(
                         OutlinedTextField(
                             value = minuteText,
                             onValueChange = { if (it.length <= 2) minuteText = it },
-                            label = { Text("Min (0-59)") },
+                            label = { Text(stringResource(R.string.calendar_minute_label)) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.weight(1f),
@@ -305,10 +324,15 @@ private fun DayAgendaDetailPane(
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TaskPriority.entries.forEach { itemPriority ->
+                            val priorityLabel = when (itemPriority) {
+                                TaskPriority.LOW -> stringResource(R.string.calendar_priority_low)
+                                TaskPriority.MEDIUM -> stringResource(R.string.calendar_priority_medium)
+                                TaskPriority.HIGH -> stringResource(R.string.calendar_priority_high)
+                            }
                             FilterChip(
                                 selected = priority == itemPriority,
                                 onClick = { priority = itemPriority },
-                                label = { Text(itemPriority.name) },
+                                label = { Text(priorityLabel) },
                                 modifier = Modifier.defaultMinSize(minHeight = 48.dp),
                             )
                         }
@@ -318,7 +342,10 @@ private fun DayAgendaDetailPane(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(text = "Recordatorio", style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            text = stringResource(R.string.calendar_reminder_label),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
                         Switch(checked = enableReminder, onCheckedChange = { enableReminder = it })
                     }
                     Button(
@@ -340,7 +367,7 @@ private fun DayAgendaDetailPane(
                         },
                         modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
                     ) {
-                        Text("Añadir tarea")
+                        Text(stringResource(R.string.calendar_add_task_button))
                     }
                 }
             }
@@ -378,7 +405,10 @@ private fun DayAgendaDetailPane(
                         onClick = { onDeleteTask(task.id) },
                         modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
                     ) {
-                        Icon(Icons.Outlined.Delete, contentDescription = "Eliminar tarea")
+                        Icon(
+                            Icons.Outlined.Delete,
+                            contentDescription = stringResource(R.string.calendar_delete_task),
+                        )
                     }
                 }
             }

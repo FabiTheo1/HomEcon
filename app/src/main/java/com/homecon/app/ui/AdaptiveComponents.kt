@@ -1,5 +1,6 @@
 package com.homecon.app.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,8 +29,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.homecon.app.R
 import java.util.Locale
 
 enum class SyncBadgeStatus {
@@ -40,7 +43,7 @@ enum class SyncBadgeStatus {
 }
 
 private data class SyncBadgeVisuals(
-    val label: String,
+    @StringRes val labelRes: Int,
     val icon: ImageVector,
     val containerColor: Color,
     val contentColor: Color,
@@ -53,31 +56,32 @@ fun SyncStatusBadge(
 ) {
     val visuals = when (status) {
         SyncBadgeStatus.LOCAL_ONLY -> SyncBadgeVisuals(
-            label = "Solo local",
+            labelRes = R.string.sync_local_only,
             icon = Icons.Outlined.CloudOff,
             containerColor = MaterialTheme.colorScheme.surfaceVariant,
             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         SyncBadgeStatus.PENDING_SYNC -> SyncBadgeVisuals(
-            label = "Pendiente",
+            labelRes = R.string.sync_pending,
             icon = Icons.Outlined.CloudQueue,
             containerColor = MaterialTheme.colorScheme.tertiaryContainer,
             contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
         )
         SyncBadgeStatus.SYNCED -> SyncBadgeVisuals(
-            label = "Sincronizado",
+            labelRes = R.string.sync_synced,
             icon = Icons.Outlined.CloudDone,
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         )
         SyncBadgeStatus.CONFLICT -> SyncBadgeVisuals(
-            label = "Conflicto",
+            labelRes = R.string.sync_conflict,
             icon = Icons.Outlined.WarningAmber,
             containerColor = MaterialTheme.colorScheme.errorContainer,
             contentColor = MaterialTheme.colorScheme.onErrorContainer,
         )
     }
 
+    val label = stringResource(visuals.labelRes)
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
@@ -91,10 +95,10 @@ fun SyncStatusBadge(
         ) {
             Icon(
                 imageVector = visuals.icon,
-                contentDescription = visuals.label,
+                contentDescription = label,
                 modifier = Modifier.size(16.dp),
             )
-            Text(text = visuals.label, style = MaterialTheme.typography.labelMedium)
+            Text(text = label, style = MaterialTheme.typography.labelMedium)
         }
     }
 }
@@ -212,7 +216,7 @@ fun ErrorBannerCard(
                 onClick = onDismiss,
                 modifier = Modifier.defaultMinSize(minHeight = 48.dp),
             ) {
-                Text("Cerrar")
+                Text(stringResource(R.string.common_close))
             }
         }
     }

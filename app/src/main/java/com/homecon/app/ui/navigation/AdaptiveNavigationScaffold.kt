@@ -1,5 +1,6 @@
 package com.homecon.app.ui.navigation
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
@@ -57,14 +58,29 @@ import kotlinx.coroutines.launch
 
 enum class HomEconDestination(
     val route: String,
-    val label: String,
+    @StringRes val labelRes: Int,
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector,
 ) {
-    HOME("home", "Inicio", Icons.Filled.Home, Icons.Outlined.Home),
-    FINANCE("finance", "Finanzas", Icons.Filled.AccountBalanceWallet, Icons.Outlined.AccountBalanceWallet),
-    SIS("sis", "Simulador SIS", Icons.Filled.ShowChart, Icons.Outlined.ShowChart),
-    CALENDAR("calendar", "Calendario", Icons.Filled.CalendarMonth, Icons.Outlined.CalendarMonth),
+    HOME(HomEconRoute.Home.route, R.string.nav_home, Icons.Filled.Home, Icons.Outlined.Home),
+    FINANCE(
+        HomEconRoute.Finance.route,
+        R.string.nav_finance,
+        Icons.Filled.AccountBalanceWallet,
+        Icons.Outlined.AccountBalanceWallet,
+    ),
+    SIS(
+        HomEconRoute.Sis.route,
+        R.string.nav_sis,
+        Icons.Filled.ShowChart,
+        Icons.Outlined.ShowChart,
+    ),
+    CALENDAR(
+        HomEconRoute.Calendar.route,
+        R.string.nav_calendar,
+        Icons.Filled.CalendarMonth,
+        Icons.Outlined.CalendarMonth,
+    ),
 }
 
 @Composable
@@ -83,16 +99,17 @@ fun HomEconBottomBar(
     NavigationBar(modifier = modifier) {
         HomEconDestination.entries.forEach { destination ->
             val selected = currentRoute == destination.route
+            val label = stringResource(destination.labelRes)
             NavigationBarItem(
                 selected = selected,
                 onClick = { navigateTo(destination) },
                 icon = {
                     Icon(
                         imageVector = if (selected) destination.selectedIcon else destination.unselectedIcon,
-                        contentDescription = destination.label,
+                        contentDescription = label,
                     )
                 },
-                label = { Text(text = destination.label) },
+                label = { Text(text = label) },
                 modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
             )
         }
@@ -143,11 +160,13 @@ fun AdaptiveNavigationScaffold(
         }
     }
 
-    val isSavingsRoute = currentRoute == HomEconRoutes.SAVINGS_GOALS
-    val topBarTitleText = if (isSavingsRoute) {
-        "Metas de Ahorro - HomEcon"
-    } else {
-        stringResource(R.string.app_name)
+    val isSavingsRoute = currentRoute == HomEconRoute.SavingsGoals.route
+    val isTransactionDetailRoute = currentRoute == HomEconRoute.TransactionDetail.route
+    val isSecondaryRoute = isSavingsRoute || isTransactionDetailRoute
+    val topBarTitleText = when {
+        isSavingsRoute -> stringResource(R.string.nav_savings_goals_title)
+        isTransactionDetailRoute -> stringResource(R.string.nav_tx_detail_title)
+        else -> stringResource(R.string.app_name)
     }
 
     when {
@@ -171,7 +190,7 @@ fun AdaptiveNavigationScaffold(
                             title = {
                                 TopBarBrandTitle(
                                     text = topBarTitleText,
-                                    isPrimaryBrandTitle = !isSavingsRoute,
+                                    isPrimaryBrandTitle = !isSecondaryRoute,
                                 )
                             },
                             colors = topBarColors,
@@ -212,7 +231,7 @@ fun AdaptiveNavigationScaffold(
                             title = {
                                 TopBarBrandTitle(
                                     text = topBarTitleText,
-                                    isPrimaryBrandTitle = !isSavingsRoute,
+                                    isPrimaryBrandTitle = !isSecondaryRoute,
                                 )
                             },
                             colors = topBarColors,
@@ -238,22 +257,20 @@ fun AdaptiveNavigationScaffold(
         }
 
         else -> {
-            val showBottomBar = !isSavingsRoute
-
             Scaffold(
                 topBar = {
                     TopAppBar(
                         title = {
                             TopBarBrandTitle(
                                 text = topBarTitleText,
-                                isPrimaryBrandTitle = !isSavingsRoute,
+                                isPrimaryBrandTitle = !isSecondaryRoute,
                             )
                         },
                         colors = topBarColors,
                     )
                 },
                 bottomBar = {
-                    if (showBottomBar) {
+                    if (!isSecondaryRoute) {
                         HomEconBottomBar(
                             navController = navController,
                             currentRoute = currentRoute,
@@ -285,16 +302,17 @@ private fun DrawerDestinationsContent(
     )
     HomEconDestination.entries.forEach { destination ->
         val selected = isSelected(destination) || currentRoute == destination.route
+        val label = stringResource(destination.labelRes)
         NavigationDrawerItem(
             selected = selected,
             onClick = { onSelect(destination) },
             icon = {
                 Icon(
                     imageVector = if (selected) destination.selectedIcon else destination.unselectedIcon,
-                    contentDescription = destination.label,
+                    contentDescription = label,
                 )
             },
-            label = { Text(text = destination.label) },
+            label = { Text(text = label) },
             modifier = Modifier
                 .padding(horizontal = 12.dp, vertical = 4.dp)
                 .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),

@@ -127,6 +127,28 @@ class FinanceRepository(
         pushTransactionHook(deleted)
     }
 
+    suspend fun updateTransaction(
+        id: String,
+        title: String,
+        amount: Double,
+        type: TransactionType,
+        category: String,
+        notes: String,
+    ) {
+        val existing = localDataSource.getTransactionById(id) ?: return
+        val updated = existing.copy(
+            title = title.trim(),
+            amount = amount,
+            type = type,
+            category = category.trim().ifBlank { "General" },
+            notes = notes.trim(),
+            updatedAtEpochMillis = System.currentTimeMillis(),
+            syncStatus = SyncStatus.PENDING_SYNC,
+        )
+        localDataSource.upsertTransaction(updated)
+        pushTransactionHook(updated)
+    }
+
     suspend fun createSavingsAccountWithInitialDeposit(
         title: String,
         targetAmount: Double,
