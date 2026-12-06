@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -50,6 +51,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import com.homecon.app.R
 import com.homecon.app.ui.theme.ForestGreenDark
 import com.homecon.app.ui.theme.OnForestGreenDark
+import com.homecon.app.ui.theme.rememberAmericanaBtFontFamily
+import com.homecon.app.ui.theme.topBarBrandTextStyle
 import kotlinx.coroutines.launch
 
 enum class HomEconDestination(
@@ -96,6 +99,21 @@ fun HomEconBottomBar(
     }
 }
 
+@Composable
+private fun TopBarBrandTitle(
+    text: String,
+    isPrimaryBrandTitle: Boolean = true,
+) {
+    val brandFont = rememberAmericanaBtFontFamily()
+    Text(
+        text = text,
+        style = topBarBrandTextStyle(brandFont, isPrimaryBrandTitle),
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdaptiveNavigationScaffold(
@@ -125,6 +143,13 @@ fun AdaptiveNavigationScaffold(
         }
     }
 
+    val isSavingsRoute = currentRoute == HomEconRoutes.SAVINGS_GOALS
+    val topBarTitleText = if (isSavingsRoute) {
+        "Metas de Ahorro - HomEcon"
+    } else {
+        stringResource(R.string.app_name)
+    }
+
     when {
         widthSizeClass == WindowWidthSizeClass.Expanded -> {
             PermanentNavigationDrawer(
@@ -143,7 +168,12 @@ fun AdaptiveNavigationScaffold(
                 Scaffold(
                     topBar = {
                         TopAppBar(
-                            title = { Text(text = stringResource(R.string.app_name)) },
+                            title = {
+                                TopBarBrandTitle(
+                                    text = topBarTitleText,
+                                    isPrimaryBrandTitle = !isSavingsRoute,
+                                )
+                            },
                             colors = topBarColors,
                         )
                     },
@@ -158,13 +188,6 @@ fun AdaptiveNavigationScaffold(
         widthSizeClass == WindowWidthSizeClass.Medium || isTabletSw600 -> {
             val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
             val scope = rememberCoroutineScope()
-            val activeTitle = if (currentRoute == "savings_goals") {
-                "Metas de Ahorro - HomEcon"
-            } else {
-                HomEconDestination.entries.firstOrNull { dest ->
-                    currentDestination?.hierarchy?.any { it.route == dest.route } == true
-                }?.label ?: stringResource(R.string.app_name)
-            }
 
             ModalNavigationDrawer(
                 drawerState = drawerState,
@@ -186,7 +209,12 @@ fun AdaptiveNavigationScaffold(
                 Scaffold(
                     topBar = {
                         TopAppBar(
-                            title = { Text(text = activeTitle) },
+                            title = {
+                                TopBarBrandTitle(
+                                    text = topBarTitleText,
+                                    isPrimaryBrandTitle = !isSavingsRoute,
+                                )
+                            },
                             colors = topBarColors,
                             navigationIcon = {
                                 IconButton(
@@ -210,17 +238,17 @@ fun AdaptiveNavigationScaffold(
         }
 
         else -> {
-            val showBottomBar = currentRoute != "savings_goals"
-            val titleText = if (currentRoute == "savings_goals") {
-                "Metas de Ahorro - HomEcon"
-            } else {
-                stringResource(R.string.app_name)
-            }
+            val showBottomBar = !isSavingsRoute
 
             Scaffold(
                 topBar = {
                     TopAppBar(
-                        title = { Text(text = titleText) },
+                        title = {
+                            TopBarBrandTitle(
+                                text = topBarTitleText,
+                                isPrimaryBrandTitle = !isSavingsRoute,
+                            )
+                        },
                         colors = topBarColors,
                     )
                 },
@@ -247,10 +275,11 @@ private fun DrawerDestinationsContent(
     isSelected: (HomEconDestination) -> Boolean,
     onSelect: (HomEconDestination) -> Unit,
 ) {
+    val brandFont = rememberAmericanaBtFontFamily()
     Spacer(modifier = Modifier.height(16.dp))
     Text(
         text = stringResource(R.string.app_name),
-        style = MaterialTheme.typography.titleLarge,
+        style = MaterialTheme.typography.titleLarge.copy(fontFamily = brandFont),
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
     )

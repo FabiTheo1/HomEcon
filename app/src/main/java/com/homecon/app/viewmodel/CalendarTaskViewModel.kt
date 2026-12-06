@@ -100,7 +100,6 @@ class CalendarTaskViewModel(
         hour: Int,
         minute: Int,
         enableReminder: Boolean,
-        syncWithGoogleCalendar: Boolean = false,
     ) {
         if (title.isBlank()) {
             errorMessage.value = "Introduce un título para la tarea"
@@ -127,7 +126,6 @@ class CalendarTaskViewModel(
                 dueEpochMillis = dueMillis,
                 reminderEpochMillis = reminderMillis,
                 priority = priority,
-                syncWithGoogleCalendar = syncWithGoogleCalendar,
             )
         }
     }
@@ -161,7 +159,6 @@ class CalendarTaskViewModel(
 
     companion object {
         private const val MILLIS_PER_DAY = 86_400_000L
-        private const val DEFAULT_TASK_HOUR_OFFSET_MILLIS = 9L * 3_600_000L
 
         fun provideFactory(repository: CalendarTaskRepository): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {

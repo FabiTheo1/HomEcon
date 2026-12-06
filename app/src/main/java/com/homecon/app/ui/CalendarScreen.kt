@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -39,6 +40,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -47,9 +49,6 @@ import com.homecon.app.model.TaskPriority
 import com.homecon.app.viewmodel.CalendarDaySummary
 import com.homecon.app.viewmodel.CalendarTaskUiState
 import com.homecon.app.viewmodel.CalendarTaskViewModel
-import java.time.Instant
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.text.input.KeyboardType
 
 private val WeekdayHeaders = listOf("L", "M", "X", "J", "V", "S", "D")
 
@@ -81,7 +80,7 @@ fun CalendarScreen(
     onSelectDay: (Long?) -> Unit,
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
-    onAddTask: (String, String, TaskPriority, Int, Int, Boolean, Boolean) -> Unit,
+    onAddTask: (String, String, TaskPriority, Int, Int, Boolean) -> Unit,
     onToggleCompleted: (String, Boolean) -> Unit,
     onDeleteTask: (String) -> Unit,
     onClearError: () -> Unit,
@@ -225,7 +224,7 @@ private fun DayAgendaDetailPane(
     uiState: CalendarTaskUiState,
     showBackButton: Boolean,
     onBack: () -> Unit,
-    onAddTask: (String, String, TaskPriority, Int, Int, Boolean, Boolean) -> Unit,
+    onAddTask: (String, String, TaskPriority, Int, Int, Boolean) -> Unit,
     onToggleCompleted: (String, Boolean) -> Unit,
     onDeleteTask: (String) -> Unit,
     onClearError: () -> Unit,
@@ -237,7 +236,6 @@ private fun DayAgendaDetailPane(
     var hourText by rememberSaveable { mutableStateOf("09") }
     var minuteText by rememberSaveable { mutableStateOf("00") }
     var enableReminder by rememberSaveable { mutableStateOf(true) }
-    var syncGoogleCalendar by rememberSaveable { mutableStateOf(false) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -323,21 +321,6 @@ private fun DayAgendaDetailPane(
                         Text(text = "Recordatorio", style = MaterialTheme.typography.bodyLarge)
                         Switch(checked = enableReminder, onCheckedChange = { enableReminder = it })
                     }
-                    Row(
-                        modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = "Sincronizar con Google Calendar (opcional)",
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Switch(
-                            checked = syncGoogleCalendar,
-                            onCheckedChange = { syncGoogleCalendar = it },
-                        )
-                    }
                     Button(
                         onClick = {
                             val hour = hourText.toIntOrNull() ?: 9
@@ -349,7 +332,6 @@ private fun DayAgendaDetailPane(
                                 hour,
                                 minute,
                                 enableReminder,
-                                syncGoogleCalendar,
                             )
                             if (title.isNotBlank()) {
                                 title = ""

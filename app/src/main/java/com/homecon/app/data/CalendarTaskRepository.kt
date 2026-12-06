@@ -3,8 +3,6 @@ package com.homecon.app.data
 import com.homecon.app.data.local.CalendarLocalDataSource
 import com.homecon.app.data.remote.CalendarRemoteDataSource
 import com.homecon.app.data.remote.CloudResult
-import com.homecon.app.data.remote.GoogleCalendarSyncAdapter
-import com.homecon.app.data.remote.NoOpGoogleCalendarSyncAdapter
 import com.homecon.app.model.HouseholdTask
 import com.homecon.app.model.SyncStatus
 import com.homecon.app.model.TaskPriority
@@ -16,7 +14,6 @@ class CalendarTaskRepository(
     private val localDataSource: CalendarLocalDataSource,
     private val remoteDataSource: CalendarRemoteDataSource,
     private val reminderScheduler: ReminderScheduler,
-    private val googleCalendarSyncAdapter: GoogleCalendarSyncAdapter = NoOpGoogleCalendarSyncAdapter(),
 ) {
     fun observeTasks(): Flow<List<HouseholdTask>> = localDataSource.observeTasks()
 
@@ -26,7 +23,6 @@ class CalendarTaskRepository(
         dueEpochMillis: Long,
         reminderEpochMillis: Long?,
         priority: TaskPriority,
-        syncWithGoogleCalendar: Boolean = false,
     ) {
         val now = System.currentTimeMillis()
         val task = HouseholdTask(
@@ -48,10 +44,6 @@ class CalendarTaskRepository(
                 description = task.description,
                 triggerAtEpochMillis = reminderEpochMillis,
             )
-        }
-        // Solo sincroniza con Google Calendar si el usuario opto explicitamente.
-        if (syncWithGoogleCalendar) {
-            googleCalendarSyncAdapter.upsertEvent(task)
         }
         pushTaskHook(task)
     }
